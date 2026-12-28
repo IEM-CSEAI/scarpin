@@ -370,7 +370,40 @@ test("paging domains clears the previously selected domain", async ({
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("problem statements paginate, search by number, and disclose descriptions", async ({
+test("the search API matches published problems by number, title and description", async ({
+  request,
+}) => {
+  // These distinct phrases each occur in only one field of the published seed.
+  for (const [field, q] of [
+    ["number", "example-sus-01"],
+    ["title", "REUSABLE fOOD"],
+    ["description", "RETURN rATES"],
+  ]) {
+    await test.step(`match the ${field} without regard to case`, async () => {
+      const response = await request.get("/api/problems", { params: { q } });
+      await expect(response).toBeOK();
+      expect(await response.json()).toMatchObject({
+        items: [
+          {
+            referenceCode: "EXAMPLE-SUS-01",
+            title: "Track reusable food containers",
+          },
+        ],
+        page: 1,
+        hasMore: false,
+      });
+    });
+  }
+
+  // The seed also contains a draft and a published item in a draft domain.
+  for (const q of ["REDUCE WATER WASTE", "ACCESSIBLE COMMUNITY"]) {
+    const response = await request.get("/api/problems", { params: { q } });
+    await expect(response).toBeOK();
+    expect(await response.json()).toMatchObject({ items: [], hasMore: false });
+  }
+});
+
+test("problem cards disclose descriptions and reset paging when searching", async ({
   page,
 }) => {
   const domainId = "503bd4d1-3d89-4656-a3f1-d63d90654ef1";
@@ -409,11 +442,7 @@ test("problem statements paginate, search by number, and disclose descriptions",
     const params = new URL(route.request().url()).searchParams;
     const pageNumber = Number(params.get("page"));
     const search = params.get("q");
-    const items = search
-      ? [first, last].filter(
-          (item) => item.referenceCode.toLowerCase() === search.toLowerCase(),
-        )
-      : [pageNumber === 1 ? first : last];
+    const items = [search || pageNumber === 1 ? first : last];
     return route.fulfill({
       json: {
         items,

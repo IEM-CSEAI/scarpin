@@ -268,7 +268,15 @@ existing database, check for duplicate numbers and resolve them with the
 catalogue owner. The migration preserves existing numbers and fails if any
 collide.
 
-The catalogue adds B-tree indexes on `domains (is_published, created_at, id)` and on `problem_statements` for both `(is_published, created_at, id)` and `(domain_id, is_published, created_at, id)`. These indexes extend the core data model to support the public list ordering after the equality filters. Apply them with `just db-migrate` before deploying the catalogue code. The index builds permit reads and block writes to their tables until the migration commits.
+The catalogue uses B-tree indexes on `domains (is_published, created_at, id)`
+and on `problem_statements` for both
+`(is_published, created_at, reference_code, id)` and
+`(domain_id, is_published, created_at, reference_code, id)`. These extend the
+core data model to support the full public list ordering after the equality
+filters. Migration 0010 replaces the original problem list indexes so rows
+created together can be ordered by reference number. Apply it with
+`just db-migrate` before deploying. Schedule the index changes for a quiet
+period because they take locks.
 
 ### Submission upload state
 
@@ -540,11 +548,11 @@ Both public endpoints share a limit of 120 requests per minute per trusted clien
    ```bash
    unknown_id=$(cat /proc/sys/kernel/random/uuid)
    curl -fsS "$problems&domainId=$unknown_id" | jq -e '.items == []'
-   unknown_digest=$(printf '["problems","%s",1,100]' "$unknown_id" | sha256sum | cut -d ' ' -f 1)
+   unknown_digest=$(printf '["problems","reference-order","%s",1,100]' "$unknown_id" | sha256sum | cut -d ' ' -f 1)
    test "$(docker compose exec -T redis redis-cli TTL "catalogue:v2:{public}:list:$unknown_digest")" = -2
 
    curl -fsS "$problems" > /dev/null
-   digest=$(printf '%s' '["problems",null,1,100]' | sha256sum | cut -d ' ' -f 1)
+   digest=$(printf '%s' '["problems","reference-order",null,1,100]' | sha256sum | cut -d ' ' -f 1)
    docker compose exec -T redis redis-cli TTL "catalogue:v2:{public}:list:$digest"
    docker compose stop postgres
    curl -fsS "$problems" | jq -e --arg id "$problem_id" 'all(.items[]; .id != $id)'

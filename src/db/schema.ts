@@ -179,15 +179,17 @@ export const problemStatements = pgTable(
     uniqueIndex("problem_statements_reference_code_unique").on(
       sql`lower(${table.referenceCode})`,
     ),
-    index("problem_statements_publication_order_idx").on(
+    index("problem_statements_public_reference_order_idx").on(
       table.isPublished,
       table.createdAt,
+      table.referenceCode,
       table.id,
     ),
-    index("problem_statements_domain_publication_order_idx").on(
+    index("problem_statements_domain_reference_order_idx").on(
       table.domainId,
       table.isPublished,
       table.createdAt,
+      table.referenceCode,
       table.id,
     ),
   ],
