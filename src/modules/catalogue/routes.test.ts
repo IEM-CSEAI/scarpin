@@ -20,8 +20,20 @@ test("public catalogue validates, normalizes, and defaults list parameters", asy
   );
   expect(filtered.status).toBe(200);
   expect(listProblems).toHaveBeenCalledWith({ domainId, page: 1, limit: 5 });
+  expect(
+    (await app.request("/problems?page=2&limit=5&q=%20crop%20%20images%20"))
+      .status,
+  ).toBe(200);
+  expect(listProblems).toHaveBeenLastCalledWith({
+    page: 2,
+    limit: 5,
+    q: "crop images",
+  });
+  expect((await app.request(`/problems?q=${"x".repeat(121)}`)).status).toBe(
+    400,
+  );
   expect((await app.request("/problems?domainId=invalid")).status).toBe(400);
-  expect(listProblems).toHaveBeenCalledTimes(1);
+  expect(listProblems).toHaveBeenCalledTimes(2);
 });
 
 test("both catalogue routes share a quota and reject requests before loading a list", async () => {

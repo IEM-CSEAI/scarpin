@@ -12,6 +12,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -175,6 +176,9 @@ export const problemStatements = pgTable(
       .defaultNow(),
   },
   (table) => [
+    uniqueIndex("problem_statements_reference_code_unique").on(
+      sql`lower(${table.referenceCode})`,
+    ),
     index("problem_statements_publication_order_idx").on(
       table.isPublished,
       table.createdAt,

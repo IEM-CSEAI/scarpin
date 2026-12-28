@@ -13,6 +13,11 @@ export const domainsQuery = z.strictObject(pagination);
 export const problemsQuery = z.strictObject({
   ...pagination,
   domainId: z.uuid().toLowerCase().optional(),
+  q: z
+    .string()
+    .transform((value) => value.trim().replace(/\s+/g, " ") || undefined)
+    .pipe(z.string().max(120).optional())
+    .optional(),
 });
 
 function listPage<Item extends z.ZodType>(item: Item) {

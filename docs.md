@@ -261,6 +261,13 @@ The enum labels are initial schema choices where the diagrams leave them open. E
 
 ### Catalogue indexes
 
+Problem statement numbers use the existing `reference_code` field and are
+unique across domains, ignoring case. The unique index extends the diagram
+without changing the identifier used by submissions. Before migrating an
+existing database, check for duplicate numbers and resolve them with the
+catalogue owner. The migration preserves existing numbers and fails if any
+collide.
+
 The catalogue adds B-tree indexes on `domains (is_published, created_at, id)` and on `problem_statements` for both `(is_published, created_at, id)` and `(domain_id, is_published, created_at, id)`. These indexes extend the core data model to support the public list ordering after the equality filters. Apply them with `just db-migrate` before deploying the catalogue code. The index builds permit reads and block writes to their tables until the migration commits.
 
 ### Submission upload state
@@ -420,9 +427,18 @@ Team creation commits the new team and its leader membership together. Both memb
 
 ### Test issue #5 on Ubuntu
 
-`GET /api/domains` and `GET /api/problems` return `{ items, page, limit, hasMore }` for published records. Use `page` and `limit` to paginate (defaults `1` and `20`, maximum page `10000` and maximum limit `100`). Only `/api/problems` accepts an optional `domainId` UUID. A problem is visible only while both it and its domain are published.
+`GET /api/domains` and `GET /api/problems` return `{ items, page, limit, hasMore }` for published records. Use `page` and `limit` to paginate (defaults `1` and `20`, maximum page `10000` and maximum limit `100`). Only `/api/problems` accepts an optional `domainId` UUID and a `q` search term of up to 120 characters. Search matches literal text in the problem number, title or description without regard to case. Both search and browsing require the problem and its domain to be published. Free-text search runs directly against PostgreSQL.
 
 Active administrators can create drafts with `POST /api/admin/domains` and `POST /api/admin/problems`, and edit them with `PATCH /api/admin/domains/:id` and `PATCH /api/admin/problems/:id`. Append `/publication` to either PATCH path and send `{"isPublished":true}` to publish or `{"isPublished":false}` to unpublish. Each state change and its audit row commit together. Repeating a publication request that already matches the stored state creates no additional audit row.
+
+After the reference-number migration, publish the eight supplied AIML problem
+statements using an active admin session. Send a same-origin
+`POST /api/admin/catalogue/import-aiml` with a JSON body of `{}`. On success,
+the response reports the domain ID and counts of created, published and
+unchanged statements. The import reuses the `aiml` domain when it exists and
+leaves matching published statements alone. It rolls back the entire import
+if an assigned number belongs to a different statement. The source list
+omitted 05, so the catalogue preserves that gap.
 
 Redis caches published list pages for `CATALOGUE_CACHE_TTL_SECONDS` (default `300`). An empty page for a published domain can be cached. A filter for an unknown or unpublished domain returns an empty page without adding a cache entry. Admin writes invalidate every list and filter at commit. A write fence blocks older cache fills and makes public reads use PostgreSQL while a change is in progress. If Redis is unavailable before an admin write, the endpoint returns `503 CATALOGUE_CACHE_UNAVAILABLE` before changing the catalogue. If a change commits and Redis cannot finalize invalidation, public reads use PostgreSQL until cache recovery can safely resume. Start the cache empty after restoring a PostgreSQL backup or switching to a different database.
 

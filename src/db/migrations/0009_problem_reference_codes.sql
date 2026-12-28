@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "problem_statements_reference_code_unique" ON "problem_statements" USING btree (lower("reference_code"));
