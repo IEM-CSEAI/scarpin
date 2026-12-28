@@ -23,6 +23,7 @@ import {
   CatalogueMutationError,
   createDomain,
   createProblem,
+  importAimlCatalogue,
   setDomainPublication,
   setProblemPublication,
   updateDomain,
@@ -69,6 +70,13 @@ async function reply<T>(
     throw error;
   }
 }
+
+adminRoutes.post(
+  "/catalogue/import-aiml",
+  validate("query", emptyAdminQuery),
+  validate("json", emptyAdminQuery),
+  (context) => reply(context, 200, importAimlCatalogue),
+);
 
 adminRoutes.post(
   "/domains",

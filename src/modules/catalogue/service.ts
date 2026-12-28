@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, ilike, or } from "drizzle-orm";
 import type { z } from "zod";
 import { getDatabase } from "../../db";
 import { domains, problemStatements } from "../../db/schema";
@@ -44,33 +44,52 @@ export async function listProblems({
   page,
   limit,
   domainId,
+  q,
 }: z.output<typeof problemsQuery>) {
+  const pattern = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : undefined;
+  const load = async () => {
+    const rows = await getDatabase()
+      .db.select({
+        id: problemStatements.id,
+        domainId: problemStatements.domainId,
+        title: problemStatements.title,
+        description: problemStatements.description,
+        referenceCode: problemStatements.referenceCode,
+      })
+      .from(problemStatements)
+      .innerJoin(domains, eq(problemStatements.domainId, domains.id))
+      .where(
+        and(
+          eq(problemStatements.isPublished, true),
+          eq(domains.isPublished, true),
+          domainId ? eq(problemStatements.domainId, domainId) : undefined,
+          pattern
+            ? or(
+                ilike(problemStatements.referenceCode, pattern),
+                ilike(problemStatements.title, pattern),
+                ilike(problemStatements.description, pattern),
+              )
+            : undefined,
+        ),
+      )
+      .orderBy(
+        asc(problemStatements.createdAt),
+        asc(problemStatements.referenceCode),
+        asc(problemStatements.id),
+      )
+      .limit(limit + 1)
+      .offset((page - 1) * limit);
+    return pageOf(rows, page, limit);
+  };
+
+  // Search terms are user-generated. Leave this unbounded set of variants
+  // out of Redis and keep the usual publication filters in PostgreSQL.
+  if (pattern) return load();
+
   return cachedList(
-    ["problems", domainId ?? null, page, limit],
+    ["problems", "reference-order", domainId ?? null, page, limit],
     problemPage,
-    async () => {
-      const rows = await getDatabase()
-        .db.select({
-          id: problemStatements.id,
-          domainId: problemStatements.domainId,
-          title: problemStatements.title,
-          description: problemStatements.description,
-          referenceCode: problemStatements.referenceCode,
-        })
-        .from(problemStatements)
-        .innerJoin(domains, eq(problemStatements.domainId, domains.id))
-        .where(
-          and(
-            eq(problemStatements.isPublished, true),
-            eq(domains.isPublished, true),
-            domainId ? eq(problemStatements.domainId, domainId) : undefined,
-          ),
-        )
-        .orderBy(asc(problemStatements.createdAt), asc(problemStatements.id))
-        .limit(limit + 1)
-        .offset((page - 1) * limit);
-      return pageOf(rows, page, limit);
-    },
+    load,
     {
       async shouldStore(value) {
         if (!domainId || value.items.length > 0) return true;

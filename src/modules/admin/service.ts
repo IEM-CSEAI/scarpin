@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { DatabaseError } from "pg";
 import type { z } from "zod";
 import { domains, problemStatements } from "../../db/schema";
@@ -6,6 +6,7 @@ import {
   type CatalogueTransaction,
   withCatalogueWrite,
 } from "../catalogue/cache";
+import { aimlDomain, aimlProblems } from "./aiml-problems";
 import { type AdminActor, auditCatalogue } from "./audit";
 import type {
   createDomainInput,
@@ -36,6 +37,10 @@ const outcomes = {
   DOMAIN_SLUG_IN_USE: {
     status: 409,
     message: "A domain already uses this slug.",
+  },
+  PROBLEM_CODE_IN_USE: {
+    status: 409,
+    message: "A problem statement already uses this number.",
   },
 } as const;
 
@@ -71,6 +76,12 @@ async function write<T>(mutate: (tx: CatalogueTransaction) => Promise<T>) {
         cause.constraint === "domains_slug_unique"
       ) {
         throw new CatalogueMutationError("DOMAIN_SLUG_IN_USE");
+      }
+      if (
+        cause.code === "23505" &&
+        cause.constraint === "problem_statements_reference_code_unique"
+      ) {
+        throw new CatalogueMutationError("PROBLEM_CODE_IN_USE");
       }
       if (
         cause.code === "23503" &&
@@ -159,6 +170,109 @@ export function updateProblem(
       },
     );
     return problem;
+  });
+}
+
+export function importAimlCatalogue(actor: AdminActor) {
+  return write(async (tx) => {
+    const [storedDomain] = await tx
+      .select(domainFields)
+      .from(domains)
+      .where(eq(domains.slug, aimlDomain.slug));
+    let domainId: string;
+    if (storedDomain) {
+      domainId = storedDomain.id;
+      if (!storedDomain.isPublished) {
+        await tx
+          .update(domains)
+          .set({ isPublished: true })
+          .where(eq(domains.id, domainId));
+        await auditCatalogue(
+          tx,
+          actor,
+          "catalogue.publish",
+          "domain",
+          domainId,
+          {
+            isPublished: true,
+          },
+        );
+      }
+    } else {
+      const [domain] = await tx
+        .insert(domains)
+        .values({ ...aimlDomain, isPublished: true })
+        .returning({ id: domains.id });
+      domainId = domain.id;
+      await auditCatalogue(tx, actor, "catalogue.create", "domain", domainId, {
+        isPublished: true,
+      });
+    }
+
+    const rows = await tx
+      .select(problemFields)
+      .from(problemStatements)
+      .where(
+        inArray(
+          sql<string>`lower(${problemStatements.referenceCode})`,
+          aimlProblems.map(({ referenceCode }) => referenceCode.toLowerCase()),
+        ),
+      );
+    const byCode = new Map(
+      rows.map((row) => [row.referenceCode.toLowerCase(), row]),
+    );
+    let created = 0;
+    let published = 0;
+
+    for (const problem of aimlProblems) {
+      const current = byCode.get(problem.referenceCode.toLowerCase());
+      if (current) {
+        if (
+          current.domainId !== domainId ||
+          current.title !== problem.title ||
+          current.description !== problem.description
+        ) {
+          // A number collision must not overwrite another team's challenge.
+          throw new CatalogueMutationError("PROBLEM_CODE_IN_USE");
+        }
+        if (!current.isPublished) {
+          await tx
+            .update(problemStatements)
+            .set({ isPublished: true })
+            .where(eq(problemStatements.id, current.id));
+          await auditCatalogue(
+            tx,
+            actor,
+            "catalogue.publish",
+            "problem_statement",
+            current.id,
+            { isPublished: true },
+          );
+          published++;
+        }
+        continue;
+      }
+
+      const [added] = await tx
+        .insert(problemStatements)
+        .values({ ...problem, domainId, isPublished: true })
+        .returning({ id: problemStatements.id });
+      await auditCatalogue(
+        tx,
+        actor,
+        "catalogue.create",
+        "problem_statement",
+        added.id,
+        { isPublished: true },
+      );
+      created++;
+    }
+    return {
+      domainId,
+      created,
+      published,
+      unchanged: aimlProblems.length - created - published,
+    };
   });
 }
 
