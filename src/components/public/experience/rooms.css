@@ -1,0 +1,559 @@
+/* Architectural layers fade at their edges, including on ultrawide screens. */
+:where(.event-experience) .stacks,
+:where(.event-experience) .masonry,
+:where(.event-experience) .desk,
+:where(.event-experience) .dial {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+:where(.event-experience) .stacks,
+:where(.event-experience) .masonry {
+  mask-image: radial-gradient(
+    ellipse 76% 54% at center,
+    black 38%,
+    transparent
+  );
+  translate: 0 calc(-3% * var(--travel-y, 0));
+}
+:where(.event-experience) .stacks::before,
+:where(.event-experience) .stacks::after {
+  content: "";
+  position: absolute;
+  inset: 0 60% 0 0;
+  background:
+    url(/innofusion/experience/rooms/stacks.svg) left center / contain no-repeat;
+  opacity: 0.37;
+}
+:where(.event-experience) .stacks::after {
+  inset: 0 0 0 60%;
+  scale: -1 1;
+}
+:where(.event-experience) #tracks .stacks {
+  background:
+    radial-gradient(ellipse 38% 55% at 50% 52%, #160e2a80, #090814bf),
+    url(/innofusion/experience/art/hall.webp) center 64% / cover;
+}
+:where(.event-experience) #tracks .stacks::before,
+:where(.event-experience) #tracks .stacks::after {
+  opacity: 0.22;
+}
+:where(.event-experience) #tracks .exhibit {
+  position: relative;
+}
+:where(.event-experience) .relic::before {
+  background:
+    radial-gradient(ellipse closest-side, rgb(var(--tint) / 0.18), transparent),
+    url(/innofusion/experience/rooms/meridian.svg) center / contain no-repeat;
+  opacity: 0.42;
+}
+:where(.event-experience) .track {
+  touch-action: pan-y pinch-zoom;
+}
+:where(.event-experience) .model {
+  filter: drop-shadow(0 11px 10px #03020b85);
+}
+:where(.event-experience) .pulse {
+  position: absolute;
+  inset: 20% 15%;
+  background: radial-gradient(
+    ellipse closest-side,
+    rgb(var(--tint) / 0.45),
+    transparent
+  );
+  opacity: 0;
+  animation: transfer 0.86s ease-out;
+}
+@keyframes transfer {
+  0% {
+    opacity: 0;
+    transform: translateX(30%) scale(0.3);
+  }
+  38% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-20%) scale(1.26);
+  }
+}
+:where(.event-experience) .choices button {
+  position: relative;
+  transition:
+    color 0.35s,
+    border-color 0.35s;
+}
+:where(.event-experience) .choices button::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, #dbad67, #ffe6b8, transparent);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.5s ease;
+}
+:where(.event-experience) .choices button[aria-pressed="true"] {
+  border-color: transparent;
+}
+:where(.event-experience) .choices button[aria-pressed="true"]::after {
+  scale: 1 1;
+}
+:where(.event-experience) .trackInfo p,
+:where(.event-experience) .question p {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@media (max-width: 650px) {
+  :where(.event-experience) .exhibit {
+    gap: 14px;
+  }
+  :where(.event-experience) .track .relic {
+    max-width: min(76vw, 34svh);
+    margin-bottom: 0;
+  }
+  :where(.event-experience) .trackInfo {
+    min-height: 0;
+  }
+  :where(.event-experience) .trackInfo .explore {
+    width: min(100%, 310px);
+    margin: 14px auto 0;
+  }
+  :where(.event-experience) .choices button {
+    min-height: 52px;
+  }
+}
+:where(.event-experience) .dial {
+  display: grid;
+  place-items: center;
+  translate: 0 calc(-4% * var(--travel-y, 0));
+}
+:where(.event-experience) .dial::before {
+  content: "";
+  width: min(85%, 990px);
+  aspect-ratio: 1;
+  position: absolute;
+  background:
+    url(/innofusion/experience/rooms/meridian.svg) center / contain no-repeat;
+  opacity: 0.27;
+  animation: orbit 210s linear infinite;
+}
+@keyframes orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+:where(.event-experience) .timepiece {
+  position: relative;
+  aspect-ratio: 1;
+  flex: none;
+}
+:where(.event-experience) .timepiece img {
+  display: block;
+  width: 100%;
+  margin: 0;
+  transform: none;
+}
+:where(.event-experience) .timepiece:nth-child(2)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 15%;
+  width: 1.1%;
+  left: 49.6%;
+  background: repeating-linear-gradient(#ffeac8 0 2px, transparent 2px 5px);
+  mask-image: linear-gradient(#000, transparent);
+  animation:
+    grains 0.38s linear infinite,
+    drain 12s ease-in-out infinite;
+}
+@keyframes grains {
+  to {
+    background-position: 0 10px;
+  }
+}
+@keyframes drain {
+  0%,
+  40%,
+  55%,
+  90% {
+    opacity: 0.8;
+  }
+  45%,
+  50%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+:where(.event-experience) .observatory .notice {
+  text-shadow: 0 1px 7px #070514;
+}
+:where(.event-experience) .masonry {
+  background:
+    linear-gradient(#100c1e99, #120a1677 74%, #0c0815dd),
+    url(/innofusion/experience/rooms/vault.svg) center / cover;
+}
+:where(.event-experience) #prizes .grid {
+  position: relative;
+}
+:where(.event-experience) .treasure .chest::before {
+  background: radial-gradient(
+    ellipse closest-side,
+    #010108 19%,
+    rgb(var(--metal) / 0.15) 72%,
+    transparent
+  );
+  transition:
+    scale 0.75s ease,
+    opacity 0.5s;
+}
+:where(.event-experience) .treasure [aria-expanded="true"] .chest::before {
+  scale: 1.22 1.8;
+}
+:where(.event-experience) .treasure [aria-expanded="true"] .chest {
+  translate: none;
+}
+:where(.event-experience) .treasure button:active .chest {
+  scale: 0.97;
+}
+@media (max-width: 650px) {
+  :where(.event-experience) #prizes .grid {
+    gap: 22px;
+  }
+  :where(.event-experience) .treasure button {
+    max-width: min(72vw, 255px);
+  }
+  :where(.event-experience) .treasure {
+    padding-bottom: 8px;
+  }
+  :where(.event-experience) .treasure .chest {
+    margin-bottom: -4px;
+  }
+}
+:where(.event-experience) .grounds {
+  isolation: isolate;
+}
+:where(.event-experience) .desk {
+  background:
+    radial-gradient(ellipse 55% 72%, transparent 32%, #090814 97%),
+    radial-gradient(ellipse at 23% 49%, #c8864536, transparent 46%),
+    repeating-linear-gradient(94deg, #27151255 0 2px, transparent 2px 118px),
+    linear-gradient(#140b1ee8, #341a13c9),
+    url(/innofusion/experience/art/leather.webp) center / cover;
+}
+:where(.event-experience) .desk::before {
+  content: "";
+  position: absolute;
+  top: 34%;
+  left: -6%;
+  width: 36%;
+  aspect-ratio: 1;
+  background: url(/innofusion/experience/rooms/meridian.svg) center / contain;
+  opacity: 0.19;
+  rotate: 23deg;
+}
+:where(.event-experience) .rod {
+  box-shadow:
+    0 4px 9px #1c0d07c9,
+    inset 2px 0 4px #ffde9a70;
+}
+:where(.event-experience) .paper::after {
+  border-radius: 2%;
+  box-shadow:
+    inset 0 12px 26px #52220026,
+    inset 0 -12px 20px #4c280536;
+}
+:where(.event-experience) .campusLift {
+  translate: 0 calc(-0.48% * var(--print, 1));
+  opacity: var(--print, 1);
+}
+:where(.event-experience) .mapLinks .directions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #dfb67152;
+  border-radius: var(--nav-radius);
+  padding: 6px 16px;
+  text-align: center;
+  background: #100b16bf;
+}
+:where(.event-experience) .mapLinks .directions:hover {
+  border-color: var(--gold);
+}
+@media (orientation: landscape) and (min-height: 701px) {
+  :where(.event-experience) .grounds .scroll {
+    width: min(94%, 1250px, 110svh - 251px);
+  }
+}
+@media (orientation: portrait) {
+  :where(.event-experience) .grounds {
+    padding-inline: 3%;
+  }
+  :where(.event-experience) .grounds .scroll {
+    width: min(96%, 85svh);
+  }
+  :where(.event-experience) .mapLinks .directions {
+    padding: 6px 9px;
+    line-height: 1.35;
+    font-size: clamp(12px, 3.25vw, 14px);
+  }
+}
+@media (max-height: 700px) and (min-height: 501px) {
+  :where(.event-experience) .grounds {
+    padding-block: 76px 8px;
+  }
+  :where(.event-experience) .grounds .scroll {
+    width: min(94%, calc(140svh - 445px));
+    margin: 1.8svh 0 2.5svh;
+  }
+  :where(.event-experience) .grounds .heading {
+    margin: 0;
+  }
+  :where(.event-experience) .grounds .heading img {
+    width: min(84%, 42svh);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :where(.event-experience) .grounds .mapLinks {
+    gap: 4px;
+  }
+  :where(.event-experience) .mapLinks .directions {
+    margin: 0;
+    min-height: 40px;
+    padding: 4px 8px;
+  }
+}
+:where(.event-experience) #faq .stacks {
+  background:
+    radial-gradient(ellipse at 16% 56%, #b3673544, transparent 45%),
+    linear-gradient(90deg, transparent 14%, #090814cd 44%, #090814d9);
+}
+:where(.event-experience) #faq .stacks::after {
+  opacity: 0.15;
+}
+:where(.event-experience) .question {
+  position: relative;
+  isolation: isolate;
+}
+:where(.event-experience) .question::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 79% 100% at 12% 60%,
+    #c2884224,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+:where(.event-experience) .question:has([aria-expanded="true"])::after {
+  opacity: 1;
+}
+:where(.event-experience) .question button {
+  scroll-margin-top: 100px;
+}
+:where(.event-experience) .knowledge [data-familiar="owl"] {
+  transition:
+    translate 0.42s ease,
+    rotate 0.42s ease;
+}
+:where(.event-experience) .knowledge[data-active="true"] [data-familiar="owl"] {
+  translate: 0 -4%;
+  rotate: -4deg;
+}
+:where(.event-experience) .skyline::after {
+  height: 100%;
+  backdrop-filter: none;
+  mask-image: none;
+  background:
+    radial-gradient(ellipse at 52% 42%, #ffbc8033, transparent 13%),
+    radial-gradient(ellipse at 56% 20%, #c9c1ff52, transparent 22%);
+  animation: windows 7s ease-in-out infinite alternate;
+}
+@keyframes windows {
+  to {
+    opacity: 0.38;
+  }
+}
+:where(.event-experience) .columns {
+  border-image: linear-gradient(
+      90deg,
+      transparent,
+      #d1a05f85 25%,
+      #fee4b299 50%,
+      #d1a05f85 75%,
+      transparent
+    )
+    1;
+}
+:where(.event-experience) footer .chapter {
+  padding-top: clamp(112px, 12vw, 184px);
+}
+@media (max-width: 740px) {
+  :where(.event-experience) footer .chapter {
+    padding-top: 90px;
+  }
+}
+/* Decorative work is deferred until its chapter approaches the viewport. */
+:where(.event-experience) #tracks:not([data-near]) .stacks,
+:where(.event-experience) #faq:not([data-near]) .stacks,
+:where(.event-experience)
+  main
+  section:not([data-near])
+  :is(.stacks, .dial, .masonry, .desk, .relic),
+:where(.event-experience)
+  main
+  section:not([data-near])
+  :is(.stacks, .dial, .desk, .relic)::before,
+:where(.event-experience) main section:not([data-near]) .stacks::after {
+  background-image: none;
+}
+:where(.event-experience) [data-paused]::before,
+:where(.event-experience) [data-paused]::after {
+  animation-play-state: paused;
+}
+:where(.event-experience)[data-tier="balanced"]
+  #home
+  [aria-hidden="true"]
+  > i:nth-child(2n + 10),
+:where(.event-experience)[data-tier="balanced"] .bookSparks i:nth-child(even) {
+  display: none;
+}
+:where(.event-experience)[data-tier="low"] .model,
+:where(.event-experience)[data-tier="low"] .bookSparks i:nth-child(n + 7),
+:where(.event-experience)[data-tier="low"]
+  #home
+  [aria-hidden="true"]
+  > i:nth-child(n + 9) {
+  display: none;
+}
+:where(.event-experience)[data-tier="low"]
+  :is(.dial, .candlelight, .vaultDust, .skyline)::before,
+:where(.event-experience)[data-tier="low"]
+  :is(.vaultDust, .bookSpace, .skyline)::after,
+:where(.event-experience)[data-tier="low"] .vaultDust {
+  animation: none;
+}
+:where(.event-experience)[data-tier="low"] .model,
+:where(.event-experience)[data-tier="low"] .bookSpace {
+  filter: none;
+}
+/* Never paint a scheduled milestone onto the decorative pending arc. */
+:where(.event-experience) .journey[data-pending="true"] .guide path + path {
+  display: none;
+}
+.event-experience:has(#menu[open]) header[data-register] .gold {
+  visibility: hidden;
+}
+:where(.event-experience) header nav,
+:where(.event-experience) .menu {
+  background-color: #0a091cc4;
+  border-color: #e8c59148;
+}
+:where(.event-experience) header nav a[aria-current] {
+  box-shadow: inset 0 -2px #dfb37a;
+  background: linear-gradient(transparent 44%, #f6d49612);
+}
+:where(.event-experience) header nav {
+  padding-inline: 12px;
+}
+@media (min-width: 1101px) and (max-width: 1240px) {
+  :where(.event-experience) header nav a {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 480px) {
+  :where(.event-experience) header .menu {
+    font-size: 13px;
+  }
+  :where(.event-experience) header .gold {
+    padding-inline: 9px;
+  }
+}
+
+:where(.event-experience) .event-account,
+:where(.event-experience) .registration-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+:where(.event-experience) .site-header {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+:where(.event-experience) .site-header .event-account {
+  justify-self: end;
+  flex-wrap: nowrap;
+}
+
+:where(.event-experience) .event-account .header-sign-in {
+  padding: 0.65rem;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+:where(.event-experience) .site-header .gold {
+  opacity: 1;
+  visibility: visible;
+}
+
+:where(.event-experience) .registration-panel {
+  text-align: center;
+  background: radial-gradient(ellipse, #30203980, transparent 68%);
+}
+
+:where(.event-experience) .registration-panel h2 {
+  color: var(--white);
+  font: 500 clamp(2.5rem, 6vw, 5rem) / 1.1 var(--serif);
+}
+:where(.event-experience) .registration-panel p {
+  margin: 0.8rem auto 1.5rem;
+}
+:where(.event-experience) .registration-actions {
+  justify-content: center;
+}
+:where(.event-experience) .catalogue-entry {
+  margin: 2rem auto 0;
+}
+
+@media (max-width: 1280px) {
+  :where(.event-experience) .site-header {
+    display: flex;
+    justify-content: space-between;
+  }
+  :where(.event-experience) .site-header :is(nav, .event-account) {
+    display: none;
+  }
+  :where(.event-experience) .site-header .menu {
+    display: block;
+    min-height: 44px;
+    color: var(--white);
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 420px) {
+  :where(.event-experience) .registration-actions .button {
+    width: min(100%, 16rem);
+  }
+}
+
+:where(.event-experience) .choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}

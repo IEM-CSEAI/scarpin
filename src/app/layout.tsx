@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ArrivalNavigation } from "@/components/public/arrival-navigation";
 import "@fontsource-variable/cinzel";
 import "@fontsource-variable/dm-sans";
-import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./participant.css";
 
@@ -15,9 +13,8 @@ const lumos = localFont({
   display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const cormorant = localFont({
+  src: "../../public/innofusion/experience/fonts/cormorantgaramond.woff2",
   variable: "--font-cormorant",
   display: "swap",
 });

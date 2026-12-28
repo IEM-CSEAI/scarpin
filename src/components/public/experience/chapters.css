@@ -1,0 +1,880 @@
+:where(.event-experience) .scene {
+  height: 270svh;
+  position: relative;
+}
+:where(.event-experience) .pin {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+}
+:where(.event-experience) #hall {
+  --step: max(1.85px, 0.3svh);
+}
+@media (max-width: 1100px), (orientation: portrait) {
+  :where(.event-experience) #hall {
+    --step: max(1.6px, 0.28svh);
+  }
+}
+@media (max-width: 600px), (max-height: 500px) {
+  :where(.event-experience) #hall {
+    --step: max(1.45px, 0.255svh);
+  }
+}
+:where(.event-experience) #home {
+  --step: max(3.6px, 0.82svh);
+}
+:where(.event-experience) [data-caption] {
+  position: absolute;
+  color: #e3def0;
+  font: 400 clamp(32px, 4.028vw, 78px) / 1.103 var(--serif);
+  pointer-events: none;
+  visibility: hidden;
+}
+:where(.event-experience) #home[data-beyond] [data-caption],
+:where(.event-experience) #hall[data-chapter] .chapterIntro,
+:where(.event-experience) #hall[data-next] .nextChapter {
+  visibility: visible;
+}
+:where(.event-experience) .chapterIntro,
+:where(.event-experience) .nextChapter {
+  left: 42.64%;
+  right: 6%;
+}
+:where(.event-experience) .chapterIntro {
+  opacity: var(--chapter, 0);
+  top: 64%;
+}
+:where(.event-experience) .nextChapter {
+  top: 52.22%;
+  font-size: clamp(40px, 5vw, 96px);
+  line-height: 1.028;
+  opacity: var(--imagination, 0);
+}
+:where(.event-experience) .nextChapter span {
+  display: block;
+  color: #c2a16e;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font:
+    500 10px / 16px Inter,
+    sans-serif;
+  margin-bottom: 20px;
+}
+@media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
+  :where(.event-experience) [data-caption] {
+    left: 6.25%;
+    right: 6.25%;
+    font-size: clamp(27px, 8vw, 52px);
+  }
+  :where(.event-experience) .nextChapter {
+    font-size: clamp(34px, 10vw, 64px);
+  }
+}
+:where(.event-experience) .hall,
+:where(.event-experience) [data-interior] {
+  background:
+    linear-gradient(0deg, var(--ink), transparent 21%),
+    linear-gradient(90deg, #08071033, #08071096 38%, #080710f2 61%),
+    url(/innofusion/experience/art/hall.webp) center / cover var(--ink);
+}
+:where(.event-experience) .hallContent {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  align-items: center;
+  min-height: 100svh;
+  padding: 7svh 7% 0 0;
+}
+:where(.event-experience) .hall article {
+  max-width: 780px;
+}
+:where(.event-experience) .hall .heading {
+  opacity: var(--heading, 1);
+}
+:where(.event-experience) .hall article > p:first-of-type {
+  opacity: var(--first, 1);
+}
+:where(.event-experience) .hall article > p + p {
+  opacity: var(--second, 1);
+}
+:where(.event-experience) #hall[data-book-static] article > * {
+  opacity: 1;
+}
+
+:where(.event-experience) .hall article > p {
+  font-size: clamp(15px, 1.1vw, 19px);
+  line-height: 1.55;
+  margin-bottom: clamp(16px, 2.5svh, 28px);
+}
+:where(.event-experience) .hall .heading {
+  margin: 0 0 24px;
+  text-align: left;
+}
+:where(.event-experience) .hall .heading img {
+  width: min(100%, 64svh);
+}
+:where(.event-experience) .bookSpace {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  filter: drop-shadow(0 30px 25px #02010bc9);
+}
+:where(.event-experience) .bookSpace img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:where(.event-experience) .bookFrames:not(:empty) + img {
+  visibility: hidden;
+}
+:where(.event-experience) #grounds {
+  background: radial-gradient(
+    ellipse 56% 340px at 50% 340px,
+    #27184945,
+    transparent
+  );
+}
+:where(.event-experience) .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 76px 4%;
+}
+:where(.event-experience) .track {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+:where(.event-experience) .track h3,
+:where(.event-experience) .journey h3 {
+  margin: 10px 0;
+}
+:where(.event-experience) .track > p {
+  margin-bottom: 18px;
+}
+:where(.event-experience) .explore {
+  border-radius: 8px;
+  color: var(--text);
+  padding: 10px 0 15px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  margin-top: auto;
+}
+:where(.event-experience) .explore span {
+  float: right;
+  font-size: 20px;
+  color: var(--gold);
+  line-height: 1;
+}
+:where(.event-experience) .notice {
+  text-align: center;
+  margin: -20px 0 36px;
+  color: #aa9bb8;
+  font-size: 10px;
+}
+:where(.event-experience) .journey {
+  position: relative;
+  list-style: none;
+  padding: 0 5%;
+}
+:where(.event-experience) .guide {
+  position: absolute;
+  clip-path: inset(0 -12px calc(100% - var(--draw, 100%)));
+  left: 50%;
+  height: 100%;
+  width: 1px;
+  background: #39304e;
+}
+:where(.event-experience) .guide i {
+  display: block;
+  background: #ffd365;
+  box-shadow: 0 0 10px #ffe16f;
+}
+:where(.event-experience) .journey li {
+  display: flex;
+  justify-content: space-between;
+  min-height: clamp(222px, 21vw, 310px);
+  opacity: var(--shown, 1);
+  align-items: center;
+  position: relative;
+}
+:where(.event-experience) .journey li:nth-child(even) {
+  flex-direction: row-reverse;
+}
+:where(.event-experience) .journey li:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #847698;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow:
+    0 0 0 6px var(--ink),
+    0 0 0 7px var(--line);
+}
+:where(.event-experience) .journey li[data-status="active"]:before,
+:where(.event-experience) .journey li[data-status="completed"]:before {
+  background: #ffe09b;
+  border-color: var(--gold);
+}
+:where(.event-experience) .journey li[data-status="active"]:before {
+  box-shadow: 0 0 22px 6px #ffc55991;
+}
+:where(.event-experience) .journey li > div {
+  width: 40%;
+  transform: translateY(calc((1 - var(--shown, 1)) * 12px));
+}
+:where(.event-experience) .number {
+  font: 400 clamp(55px, 6vw, 90px) / 1 var(--serif);
+  color: #b0a5c7;
+}
+:where(.event-experience) .journey strong {
+  font:
+    500 12px Inter,
+    sans-serif;
+  color: var(--gold);
+}
+:where(.event-experience) .journey img {
+  margin-right: 14%;
+  object-fit: contain;
+  width: 23%;
+  height: auto;
+}
+:where(.event-experience) .treasure {
+  text-align: center;
+  min-height: 410px;
+}
+:where(.event-experience) .treasure button {
+  width: 100%;
+}
+:where(.event-experience) .treasure small {
+  margin: 6px 0 9px;
+}
+:where(.event-experience) .treasure button > span:last-child {
+  color: #b9aecb;
+  font-size: 10px;
+}
+:where(.event-experience) .treasure h3 {
+  color: var(--gold);
+  margin-top: 10px;
+  font-size: clamp(22px, 1.8vw, 32px);
+}
+:where(.event-experience) .grounds {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10svh 7% 2svh;
+}
+:where(.event-experience) .grounds .heading {
+  margin: 0 0 1.8svh;
+}
+:where(.event-experience) .grounds .heading img {
+  width: min(61svh, 90%);
+}
+:where(.event-experience) .grounds .heading h2 {
+  margin: 1svh 0;
+}
+:where(.event-experience) .grounds .heading p:last-child {
+  font-size: 14px;
+}
+:where(.event-experience) .scroll {
+  width: min(96svh, 126svh - 360px, 94%, 1250px);
+  flex: none;
+  margin-bottom: 1.8svh;
+  position: relative;
+  aspect-ratio: 1564 / 1006;
+  filter: drop-shadow(0 14px 14px #0009);
+}
+:where(.event-experience) .paper {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 var(--edge, 0%) 0 var(--edge, 0%));
+  overflow: hidden;
+}
+:where(.event-experience) .paper img,
+:where(.event-experience) .paper .hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The light follows the rolled edges, leaving the printed border intact. */
+:where(.event-experience) .paper::after {
+  content: "";
+  position: absolute;
+  inset: 0 var(--edge, 0%);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #40160473,
+    #ffdda84d 4%,
+    transparent 10% 90%,
+    #ffdda84d 96%,
+    #40160473
+  );
+  mix-blend-mode: multiply;
+}
+:where(.event-experience) .rod {
+  position: absolute;
+  pointer-events: none;
+  top: -2%;
+  height: 104%;
+  width: 3.6%;
+  border-radius: 12% / 1%;
+  background:
+    linear-gradient(
+      90deg,
+      #341402,
+      #91602d 9%,
+      #ffe6aa 29%,
+      #edbc75 44%,
+      #c68c41 75%,
+      #582708 98%
+    ),
+    url(/innofusion/experience/art/leather.webp) 15% center / auto 135%;
+  background-blend-mode: hard-light;
+  box-shadow: 0 3px 7px #19080799;
+}
+:where(.event-experience) .rod::before,
+:where(.event-experience) .rod::after {
+  content: "";
+  position: absolute;
+  left: -17%;
+  width: 134%;
+  height: 6%;
+  border-radius: 35% 35% 15% 15%;
+  background:
+    linear-gradient(
+      transparent 20%,
+      #371c0c 23%,
+      #ffe6a369 29%,
+      transparent 40% 68%,
+      #451b07 72%,
+      #fff3ad99 80%,
+      #401e09 97%
+    ),
+    linear-gradient(
+      90deg,
+      #431904,
+      #bb7c32 16%,
+      #ffebad 38%,
+      #ae651f 70%,
+      #391604 91%,
+      #c9923b
+    );
+  box-shadow: 0 1px 3px #321209aa;
+}
+:where(.event-experience) .rod::before {
+  top: -2%;
+}
+:where(.event-experience) .rod::after {
+  bottom: -2%;
+  transform: scaleY(-1);
+}
+:where(.event-experience) .rod0 {
+  left: calc(var(--edge, 0%) - 3.2%);
+}
+:where(.event-experience) .rod1 {
+  right: calc(var(--edge, 0%) - 3.2%);
+  transform: scaleX(-1);
+}
+:where(.event-experience) .mapLinks {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 28px);
+}
+
+:where(.event-experience) .paper .hit {
+  display: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+:where(.event-experience) [data-open="true"] .hit {
+  display: block;
+}
+:where(.event-experience) .grounds > small {
+  font-size: 12px;
+}
+:where(.event-experience) .knowledge {
+  display: grid;
+  grid-template-columns: 38% 56%;
+  gap: 6%;
+  align-items: center;
+}
+:where(.event-experience) .knowledge > div:first-child {
+  text-align: center;
+  font-size: 13px;
+}
+:where(.event-experience) .knowledge img {
+  width: 90%;
+  aspect-ratio: 1;
+}
+:where(.event-experience) .question {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #100e1c;
+  margin-bottom: 12px;
+  transition: border 0.25s;
+}
+:where(.event-experience) .question h3 {
+  font-size: clamp(18px, 1.56vw, 25px);
+  text-transform: none;
+  letter-spacing: 0;
+}
+:where(.event-experience) .question:hover,
+:where(.event-experience) .question:has([aria-expanded="true"]) {
+  border-color: #b99669;
+}
+:where(.event-experience) .question button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 20px;
+}
+:where(.event-experience) .question button:before {
+  content: "◇";
+  color: var(--gold);
+}
+:where(.event-experience) .question button span {
+  margin-left: auto;
+  color: var(--gold);
+}
+:where(.event-experience) .question > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s;
+}
+:where(.event-experience) .question > div[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+}
+:where(.event-experience) .question p {
+  overflow: hidden;
+  margin: 0 28px;
+  font-size: 15px;
+}
+:where(.event-experience) .question p:after {
+  content: "";
+  display: block;
+  height: 18px;
+}
+:where(.event-experience) footer {
+  position: relative;
+  background: var(--ink);
+}
+:where(.event-experience) footer .chapter {
+  padding-bottom: 35px;
+}
+:where(.event-experience) footer .heading {
+  text-align: left;
+  margin-bottom: 30px;
+}
+:where(.event-experience) footer .heading h2 {
+  margin: 6px 0;
+}
+:where(.event-experience) footer .heading img {
+  width: 280px;
+}
+:where(.event-experience) .quill {
+  float: right;
+  object-fit: contain;
+}
+:where(.event-experience) .columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4vw;
+  border-block: 1px solid var(--line);
+  padding: 54px 0;
+  font-size: 14px;
+}
+:where(.event-experience) .columns p,
+:where(.event-experience) .columns li {
+  margin: 12px 0;
+  list-style: none;
+}
+:where(.event-experience) .columns li > * {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+:where(.event-experience) #sponsors {
+  margin-top: 25px;
+}
+:where(.event-experience) .up {
+  display: block;
+  margin-top: 26px;
+  color: var(--gold);
+}
+:where(.event-experience) .end {
+  text-align: center;
+  padding-top: 30px;
+  font-size: 13px;
+}
+:where(.event-experience) .end small {
+  margin-top: 10px;
+}
+@media (max-width: 1050px) {
+  :where(.event-experience) #tracks .grid,
+  :where(.event-experience) .columns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  :where(.event-experience) .treasure {
+    min-height: 320px;
+  }
+  :where(.event-experience) .hallContent {
+    padding-right: 5%;
+  }
+  :where(.event-experience) .journey {
+    padding: 0;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
+  :where(.event-experience) .hallContent {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: max(65px, 8svh) 7% 1.5svh;
+  }
+  :where(.event-experience) .hall,
+  :where(.event-experience) [data-interior] {
+    background-position: 25% min(0px, 50%);
+    background-repeat: no-repeat;
+    background-image:
+      linear-gradient(transparent, var(--ink) 54%),
+      url(/innofusion/experience/art/hall.webp);
+  }
+  :where(.event-experience) .bookSpace {
+    width: min(100%, 48svh);
+    margin: 0 auto 1svh;
+  }
+  :where(.event-experience) .hall article {
+    max-width: 540px;
+  }
+  :where(.event-experience) .hall .heading img {
+    width: min(45svh, 100%);
+  }
+  :where(.event-experience) .hall .heading {
+    margin-bottom: 13px;
+  }
+  :where(.event-experience) .hall .heading h2 {
+    margin-top: 10px;
+  }
+  :where(.event-experience) .hall article > p {
+    font-size: clamp(13px, 1.8svh, 17px);
+    line-height: 1.6;
+    margin-bottom: 15px;
+  }
+  :where(.event-experience) .grounds {
+    padding-inline: 4%;
+  }
+  :where(.event-experience) .scroll {
+    width: min(92%, 86svh, 116svh - 280px);
+    margin: 3svh 0;
+  }
+  :where(.event-experience) .mapLinks .directions {
+    font-size: clamp(11px, 3.1vw, 14px);
+    padding-inline: 2px;
+  }
+  :where(.event-experience) .journey .guide,
+  :where(.event-experience) .journey li:before {
+    left: 2%;
+  }
+  :where(.event-experience) .journey li,
+  :where(.event-experience) .journey li:nth-child(even) {
+    flex-direction: row;
+    padding-left: 10%;
+  }
+  :where(.event-experience) .journey li > div {
+    width: 67%;
+  }
+  :where(.event-experience) .journey img {
+    margin: 0;
+    width: 30%;
+  }
+  :where(.event-experience) .knowledge {
+    display: block;
+  }
+  :where(.event-experience) .knowledge > div:first-child {
+    margin-bottom: 35px;
+  }
+  :where(.event-experience) .knowledge img {
+    display: block;
+    margin: auto;
+    width: min(80%, 320px);
+  }
+  :where(.event-experience) .question button {
+    padding: 17px 13px;
+  }
+}
+@media (max-width: 650px) {
+  :where(.event-experience) .grid,
+  :where(.event-experience) #tracks .grid,
+  :where(.event-experience) .columns {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  :where(.event-experience) .treasure {
+    min-height: 0;
+  }
+  :where(.event-experience) .treasure button {
+    max-width: 340px;
+  }
+  :where(.event-experience) .quill {
+    width: 24%;
+    height: 42px;
+  }
+  :where(.event-experience) footer .heading img {
+    width: 65%;
+  }
+  :where(.event-experience) .columns {
+    gap: 32px;
+  }
+  :where(.event-experience) .journey h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 600px) {
+  :where(.event-experience) .hallContent {
+    padding-inline: 4.8%;
+  }
+  :where(.event-experience) .bookSpace {
+    width: min(74%, 42svh);
+  }
+  :where(.event-experience) .hall article > p {
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+}
+@media (max-height: 700px) {
+  :where(.event-experience) .hall .heading img {
+    width: 40svh;
+  }
+  :where(.event-experience) .grounds .heading img {
+    width: min(52svh, 90%);
+  }
+  :where(.event-experience) .scroll {
+    width: min(84svh, 92%, 120svh - 295px);
+  }
+}
+@media (max-height: 500px), (prefers-reduced-motion: reduce) {
+  :where(.event-experience) .scene {
+    height: auto;
+  }
+  :where(.event-experience) .pin {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    padding-block: 96px;
+  }
+  :where(.event-experience) .paper {
+    clip-path: none;
+  }
+  :where(.event-experience) .grounds .hit {
+    display: block;
+  }
+  :where(.event-experience) .scroll {
+    width: min(92%, 1250px);
+  }
+}
+:where(.event-experience) #about {
+  position: absolute;
+  top: calc(var(--destination) * var(--step));
+  outline: none;
+}
+:where(.event-experience) #hall {
+  margin-top: -100svh;
+  /* The hero ends on this same Hall backdrop. */
+  pointer-events: none;
+}
+:where(.event-experience) #hall article {
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.event-experience) #hall {
+    height: calc(100svh + var(--travel) * var(--step));
+  }
+  :where(.event-experience) #hall .pin {
+    height: 100svh;
+    position: sticky;
+    padding-block: 0;
+  }
+  :where(.event-experience)
+    #hall:not([data-reading], [data-book-static])
+    article {
+    pointer-events: none;
+  }
+  :where(.event-experience) .hall {
+    height: 100%;
+  }
+  :where(.event-experience) #hall:not([data-lit]) .hall,
+  :where(.event-experience) #hall[data-book-static] .chapterIntro {
+    visibility: hidden;
+  }
+}
+:where(.event-experience) .journey ol {
+  list-style: none;
+  /* Keep every marker on its guide segment if longer copy wraps. */
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+:where(.event-experience) .hall {
+  overflow: clip;
+}
+:where(.event-experience) .grounds {
+  overflow: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.event-experience) #hall {
+    margin-top: 0;
+    pointer-events: auto;
+  }
+  :where(.event-experience) .hallContent {
+    padding-block: 0;
+    min-height: 0;
+  }
+  :where(.event-experience) #about {
+    top: 0;
+  }
+}
+@media (max-height: 760px) and (min-aspect-ratio: 4 / 5) and (min-width: 741px) {
+  :where(.event-experience) .grounds {
+    padding-top: 13svh;
+  }
+  :where(.event-experience) .grounds .heading img {
+    width: 46svh;
+  }
+  :where(.event-experience) .scroll {
+    width: min(95svh, 93%, 126svh - 360px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :where(.event-experience) .hallContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 64px 8% 2svh;
+  }
+  :where(.event-experience) .bookSpace {
+    width: min(100%, 90svh);
+    margin-bottom: 0;
+  }
+  :where(.event-experience) .grounds {
+    display: grid;
+    grid-template-columns: 42% 54%;
+    align-content: center;
+    justify-items: center;
+    column-gap: 4%;
+    padding: 60px 4% 12px;
+  }
+  :where(.event-experience) .grounds .heading {
+    align-self: end;
+  }
+  :where(.event-experience) .grounds .heading img {
+    width: min(54svh, 100%);
+  }
+  :where(.event-experience) .grounds .scroll {
+    grid-area: 1 / 2 / 4 / 3;
+    width: min(94%, 140svh - 116px);
+    margin: 0;
+  }
+  :where(.event-experience) .mapLinks {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  :where(.event-experience) .mapLinks .directions {
+    font-size: 12px;
+    padding: 3px;
+  }
+  :where(.event-experience) .grounds > small {
+    align-self: start;
+    text-align: center;
+  }
+}
+@media (min-width: 741px) and (min-height: 761px) and (
+    aspect-ratio > 4 / 5
+  ) and (prefers-reduced-motion: no-preference) {
+  :where(.event-experience) .grounds {
+    padding-block: max(10svh, 3svh + 75px) 1svh;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 500px) {
+  :where(.event-experience) .grounds {
+    --edge: 0%;
+  }
+}
+:where(.event-experience) .guide svg {
+  display: none;
+}
+@media (min-width: 741px) and (min-aspect-ratio: 4 / 5) {
+  :where(.event-experience) .guide {
+    width: 12%;
+    left: 44%;
+    background: none;
+  }
+  :where(.event-experience) .guide i {
+    visibility: hidden;
+  }
+  :where(.event-experience) .guide svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  :where(.event-experience) .guide path + path {
+    clip-path: inset(0 0 calc(100% - var(--progress, 0%)) 0) view-box;
+  }
+  :where(.event-experience) .journey li:before {
+    left: 45%;
+  }
+  :where(.event-experience) .journey li:nth-child(even):before {
+    left: 55%;
+  }
+}
+
+:where(.event-experience) .hall {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--ink);
+}
+:where(.event-experience) .hall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #0d081633, #0c091787),
+    linear-gradient(transparent 44%, var(--ink));
+  opacity: var(--hall-exit, 0);
+}
+:where(.event-experience) .bookSpace {
+  opacity: var(--book-light, 1);
+}
+:where(.event-experience) .nextChapter {
+  text-shadow: 0 2px 16px #000;
+}
+@media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
+  :where(.event-experience) .nextChapter,
+  :where(.event-experience) .chapterIntro {
+    top: 54%;
+    text-align: center;
+  }
+}
+/* The fallback spread replaces a missing frame without obscuring the exit. */
+:where(.event-experience) #hall[data-book-static] .bookSpace {
+  opacity: 1;
+}
+:where(.event-experience) #hall[data-book-static][data-next] .hallContent {
+  visibility: hidden;
+}
+:where(.event-experience) .hall,
+:where(.event-experience) [data-interior] {
+  background-color: #191229;
+}

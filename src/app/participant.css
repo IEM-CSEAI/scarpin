@@ -1,19 +1,24 @@
 .portal-shell {
-  --portal-fill: var(--panel);
-  --portal-accent: var(--gold-light);
-  --portal-border: var(--line);
+  --ink: #090814;
+  --text: #ece5f4;
+  --muted: #c2b9d2;
+  --display: var(--font-cormorant), Georgia, serif;
+  --portal-fill: #100e1d;
+  --portal-accent: #ffe0a3;
+  --portal-border: #d7b57540;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   color: var(--text);
   background:
-    radial-gradient(ellipse at 25% 0%, #241931 0%, transparent 46rem),
+    radial-gradient(ellipse at 25% 0%, #292039 0%, transparent 46rem),
     var(--ink);
 }
 .portal-header,
 .portal-footer {
   padding: 1.05rem max(1.25rem, calc((100% - 76rem) / 2));
   border-bottom: 1px solid var(--portal-border);
+  background: #0d0f20aa;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -76,7 +81,7 @@
   align-items: center;
   background:
     linear-gradient(90deg, #100d1bf5 6%, #100d1be8 35%, #100d1b38 100%),
-    url("/innofusion/scenes/library.webp") center 48% / cover;
+    url("/innofusion/experience/art/library.webp") center 48% / cover;
   margin-bottom: 1.7rem;
 }
 .portal-hero-content {
@@ -301,7 +306,7 @@
   min-height: 28rem;
   background:
     linear-gradient(180deg, #100d1b10 42%, #100d1be0),
-    url("/innofusion/scenes/hall.webp") center 43% / cover;
+    url("/innofusion/experience/art/hall.webp") center 43% / cover;
 }
 .portal-account-art::before {
   content: "";

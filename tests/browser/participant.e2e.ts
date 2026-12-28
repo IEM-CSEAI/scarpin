@@ -8,17 +8,22 @@ const fixture = readFileSync("src/modules/submissions/fixtures/clean.pdf");
 async function trackArrivalMount(page: Page) {
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      if (document.querySelector(".arrival")) {
+      if (document.querySelector('#home[data-loaded="false"]')) {
         document.documentElement.dataset.arrivalMounted = "true";
       }
-    }).observe(document, { childList: true, subtree: true });
+    }).observe(document, {
+      attributes: true,
+      attributeFilter: ["data-loaded"],
+      childList: true,
+      subtree: true,
+    });
   });
 }
 
-test("returning home skips the owl intro until the document is reloaded", async ({
+test("returning home skips the cinematic intro until the document is reloaded", async ({
   page,
 }) => {
-  await page.route("**/*.mp3", (route) => route.abort());
+  await page.route("**/rise.mp4", (route) => route.abort());
   await trackArrivalMount(page);
 
   const documentElement = page.locator("html");
@@ -51,23 +56,29 @@ test("returning home skips the owl intro until the document is reloaded", async 
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(skipIntro).toBeVisible();
   await skipIntro.click();
-  await expect(skipIntro).toHaveCount(0);
+  await expect(skipIntro).toBeHidden();
 
   const header = page.locator(".site-header");
-  if (!(await header.locator(".header-sign-in").isVisible())) {
+  const signIn = header.locator(".header-sign-in");
+  if (await signIn.isVisible()) {
+    await signIn.click();
+  } else {
     await header.getByRole("button", { name: "Menu" }).click();
+    await page
+      .getByRole("dialog", { name: "Navigation" })
+      .getByRole("link", { name: "Sign in", exact: true })
+      .click();
   }
-  await header.getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
   await portalLogo.click();
   await expect(landingLogo).toBeVisible();
-  await expect(skipIntro).toHaveCount(0);
+  await expect(skipIntro).toBeHidden();
 });
 
-test("restoring the cached homepage dismisses an in-progress owl intro", async ({
+test("restoring the cached homepage dismisses an in-progress cinematic intro", async ({
   page,
 }) => {
-  await page.route("**/*.mp3", (route) => route.abort());
+  await page.route("**/rise.mp4", (route) => route.abort());
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const skipIntro = page.getByRole("button", { name: "Skip intro" });
   await expect(skipIntro).toBeVisible();
@@ -83,7 +94,7 @@ test("restoring the cached homepage dismisses an in-progress owl intro", async (
       new PageTransitionEvent("pageshow", { persisted: true }),
     );
   });
-  await expect(skipIntro).toHaveCount(0, { timeout: 1000 });
+  await expect(skipIntro).toBeHidden({ timeout: 1000 });
   await expect(
     page.getByRole("link", { name: "InnoFusion 4.0 home" }),
   ).toBeVisible();
@@ -92,17 +103,22 @@ test("restoring the cached homepage dismisses an in-progress owl intro", async (
 test("landing registration links reach the account forms and catalogue", async ({
   page,
 }) => {
-  await page.route("**/*.mp3", (route) => route.abort());
+  await page.route("**/rise.mp4", (route) => route.abort());
   await trackArrivalMount(page);
   const initialResponse = await page.goto("/#registration", {
     waitUntil: "domcontentloaded",
   });
   expect(initialResponse?.ok()).toBe(true);
-  expect(await initialResponse?.text()).not.toContain('class="arrival"');
-  await expect(page.locator(".arrival")).toHaveCount(0);
+  expect(await initialResponse?.text()).not.toContain('data-loaded="false"');
+  await expect(page.getByRole("button", { name: "Skip intro" })).toBeHidden();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-arrival-mounted",
+    "true",
+  );
 
   const registration = page.getByRole("region", {
-    name: "Sponsors and Registration",
+    name: "Registration",
+    exact: true,
   });
   await registration.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);
@@ -124,6 +140,50 @@ test("landing registration links reach the account forms and catalogue", async (
   await expect(
     page.getByRole("heading", { name: "Find your challenge." }),
   ).toBeVisible();
+});
+
+test("mobile reduced-motion visitors can use the main landing interactions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "InnoFusion 4.0", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator("#home")).toHaveAttribute("data-loaded", "true");
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  const navigation = page.getByRole("dialog", { name: "Navigation" });
+  await navigation.getByRole("link", { name: "Tracks" }).click();
+  await expect(navigation).toBeHidden();
+  const tracks = page.locator("#tracks");
+  await tracks.getByRole("button", { name: "Next discipline" }).click();
+  await expect(
+    tracks.getByRole("heading", { name: "Blockchain & Web3" }),
+  ).toBeVisible();
+  await tracks
+    .getByRole("button", { name: "Explore Blockchain & Web3" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Blockchain & Web3" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  const prize = page.getByRole("button", { name: /^First place/ });
+  await prize.click();
+  await expect(prize).toHaveAttribute("aria-expanded", "true");
+  const faq = page.getByRole("button", {
+    name: "Is participation individual or team-based?",
+  });
+  await faq.click();
+  await expect(
+    page.getByText(
+      "Teams can have up to four members, including the team leader.",
+    ),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
 });
 
 async function register(

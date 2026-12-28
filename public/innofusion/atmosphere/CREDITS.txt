@@ -23,10 +23,5 @@ https://commons.wikimedia.org/wiki/File:Smoke_on_black.jpg
 https://creativecommons.org/licenses/by-sa/4.0/
 The resized, toned smoke.webp adaptation and the cropped, tinted wand-smoke.webp sprite are distributed under CC BY-SA 4.0.
 
-Hedwig's Theme — composed by John Williams, recreated by Kenez Nonwar
-https://www.youtube.com/watch?v=eHn8eF0nwD0
-The recording was provided by the artist for use in other work and re-encoded for background playback.
-https://drive.google.com/file/d/1sEOhJRV6CLJYx4v2CUTBayEmXd0ULjcv/view
-
 Eagle photographs and licenses
 ../loader/CREDITS.txt
