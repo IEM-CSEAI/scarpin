@@ -15,8 +15,8 @@ export const problemsQuery = z.strictObject({
   domainId: z.uuid().toLowerCase().optional(),
   q: z
     .string()
-    .max(120)
     .transform((value) => value.trim().replace(/\s+/g, " ") || undefined)
+    .pipe(z.string().max(120).optional())
     .optional(),
 });
 
