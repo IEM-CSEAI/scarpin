@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { domainPage, problemPage } from "@/modules/catalogue/schema";
 import { errorMessage } from "./api";
 import { useResource } from "./resource";
@@ -10,6 +10,9 @@ export function Catalogue() {
   const [selected, setSelected] = useState<string | null>(null);
   const [domainNumber, setDomainNumber] = useState(1);
   const [problemNumber, setProblemNumber] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [expandedProblem, setExpandedProblem] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const domains = useResource(
     `/api/domains?page=${domainNumber}&limit=12`,
@@ -19,19 +22,42 @@ export function Catalogue() {
   const activeDomain = domains.data?.items.find(
     (domain) => domain.id === selected,
   );
-  const problems = useResource(
-    activeDomain
-      ? `/api/problems?domainId=${activeDomain.id}&page=${problemNumber}&limit=6`
-      : null,
-    problemPage,
-    { refresh },
-  );
+  const filters = new URLSearchParams({
+    page: String(problemNumber),
+    limit: "6",
+  });
+  if (activeDomain) filters.set("domainId", activeDomain.id);
+  if (search) filters.set("q", search);
+  const problems = useResource(`/api/problems?${filters}`, problemPage, {
+    refresh,
+  });
   const failure = domains.error ?? problems.error;
+
+  function changeProblemPage(page: number) {
+    setProblemNumber(page);
+    setExpandedProblem(null);
+  }
+
+  function selectDomain(id: string | null) {
+    setSelected(id);
+    changeProblemPage(1);
+  }
 
   function changeDomainPage(page: number) {
     setDomainNumber(page);
-    setSelected(null);
-    setProblemNumber(1);
+    selectDomain(null);
+  }
+
+  function searchProblems(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSearch(searchInput.trim().replace(/\s+/g, " "));
+    changeProblemPage(1);
+  }
+
+  function clearSearch() {
+    setSearchInput("");
+    setSearch("");
+    changeProblemPage(1);
   }
 
   return (
@@ -51,6 +77,14 @@ export function Catalogue() {
       <section className="portal-catalogue" aria-label="Challenge browser">
         <aside className="portal-panel portal-domain-list">
           <h2>Domains</h2>
+          <button
+            type="button"
+            className="portal-domain"
+            aria-pressed={!activeDomain}
+            onClick={() => selectDomain(null)}
+          >
+            All domains <span aria-hidden="true">→</span>
+          </button>
           {!domains.data && !domains.error && (
             <p role="status">Loading domains…</p>
           )}
@@ -63,10 +97,7 @@ export function Catalogue() {
               className="portal-domain"
               key={domain.id}
               aria-pressed={selected === domain.id}
-              onClick={() => {
-                setSelected(domain.id);
-                setProblemNumber(1);
-              }}
+              onClick={() => selectDomain(domain.id)}
             >
               <span>{domain.name}</span>
               <span aria-hidden="true">→</span>
@@ -106,57 +137,107 @@ export function Catalogue() {
               </button>
             </div>
           )}
-          {!activeDomain && (
-            <div className="portal-panel">
-              <h2>Problem statements</h2>
-              <p>Select a domain to browse its published challenges.</p>
-            </div>
-          )}
-          {activeDomain && (
-            <>
-              <div className="portal-panel portal-domain-intro">
-                <h2>{activeDomain.name}</h2>
-                <p>{activeDomain.description}</p>
-              </div>
-              {!problems.data && !problems.error && (
-                <p role="status">Loading problems…</p>
-              )}
-              {problems.data?.items.length === 0 && (
-                <p>No problem statements are published for this domain yet.</p>
-              )}
-              {problems.data?.items.map((problem) => (
-                <article
-                  key={problem.id}
-                  className="portal-panel portal-problem"
-                >
-                  {problem.referenceCode && (
-                    <p className="portal-kicker">{problem.referenceCode}</p>
-                  )}
-                  <h3>{problem.title}</h3>
-                  <p>{problem.description}</p>
-                </article>
-              ))}
-              {(problemNumber > 1 || problems.data?.hasMore) && (
+          <div className="portal-panel portal-domain-intro">
+            <h2>{activeDomain?.name ?? "All problem statements"}</h2>
+            {activeDomain && <p>{activeDomain.description}</p>}
+            <search>
+              <form className="portal-problem-search" onSubmit={searchProblems}>
+                <label htmlFor="problem-search">
+                  Search problem statements
+                </label>
+                <input
+                  id="problem-search"
+                  type="search"
+                  name="q"
+                  value={searchInput}
+                  maxLength={120}
+                  placeholder="Title, keyword, or problem number"
+                  onChange={(event) => setSearchInput(event.target.value)}
+                />
                 <div className="portal-actions">
-                  <button
-                    className="portal-button"
-                    type="button"
-                    disabled={problemNumber === 1}
-                    onClick={() => setProblemNumber(problemNumber - 1)}
-                  >
-                    Previous problems
+                  <button className="portal-button primary" type="submit">
+                    Search
                   </button>
+                  {(searchInput || search) && (
+                    <button
+                      className="portal-button"
+                      type="button"
+                      onClick={clearSearch}
+                    >
+                      Clear search
+                    </button>
+                  )}
+                </div>
+              </form>
+            </search>
+          </div>
+          {!problems.data && !problems.error && (
+            <p role="status">Loading problem statements…</p>
+          )}
+          {problems.data?.items.length === 0 && (
+            <p className="portal-panel" role="status">
+              {search
+                ? "No problem statements match your search."
+                : "No problem statements are published here yet."}
+            </p>
+          )}
+          {problems.data?.items.map((problem) => {
+            const expanded = problem.id === expandedProblem;
+            const descriptionId = `problem-description-${problem.id}`;
+
+            return (
+              <article key={problem.id} className="portal-panel portal-problem">
+                <div className="portal-problem-summary">
+                  <div>
+                    <p className="portal-kicker">{problem.referenceCode}</p>
+                    <h3>{problem.title}</h3>
+                  </div>
                   <button
                     className="portal-button"
                     type="button"
-                    disabled={!problems.data?.hasMore}
-                    onClick={() => setProblemNumber(problemNumber + 1)}
+                    aria-expanded={expanded}
+                    aria-controls={descriptionId}
+                    aria-label={`${expanded ? "Hide description" : "Description"} for ${problem.referenceCode}`}
+                    onClick={() =>
+                      setExpandedProblem(expanded ? null : problem.id)
+                    }
                   >
-                    More problems
+                    {expanded ? "Hide description" : "Description"}
                   </button>
                 </div>
-              )}
-            </>
+                <div
+                  className="portal-problem-description"
+                  id={descriptionId}
+                  hidden={!expanded}
+                >
+                  {expanded && <p>{problem.description}</p>}
+                </div>
+              </article>
+            );
+          })}
+          {(problemNumber > 1 || problems.data?.hasMore) && (
+            <nav
+              className="portal-actions portal-problem-pagination"
+              aria-label="Problem statement pages"
+            >
+              <button
+                className="portal-button"
+                type="button"
+                disabled={problemNumber === 1}
+                onClick={() => changeProblemPage(problemNumber - 1)}
+              >
+                Previous problems
+              </button>
+              <span aria-live="polite">Page {problemNumber}</span>
+              <button
+                className="portal-button"
+                type="button"
+                disabled={!problems.data?.hasMore}
+                onClick={() => changeProblemPage(problemNumber + 1)}
+              >
+                More problems
+              </button>
+            </nav>
           )}
         </div>
       </section>
