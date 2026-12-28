@@ -2631,7 +2631,7 @@ main:focus {
   flex-wrap: wrap;
   gap: 10px;
 }
-.registration-challenges {
+.challenge-catalogue-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;

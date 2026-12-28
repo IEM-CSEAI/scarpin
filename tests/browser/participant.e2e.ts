@@ -366,6 +366,124 @@ test("paging domains clears the previously selected domain", async ({
     "false",
   );
   await expect(
-    page.getByText("Select a domain to browse its published challenges."),
-  ).toBeVisible();
+    page.getByRole("button", { name: "All domains" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the search API matches published problems by number, title and description", async ({
+  request,
+}) => {
+  // These distinct phrases each occur in only one field of the published seed.
+  for (const [field, q] of [
+    ["number", "example-sus-01"],
+    ["title", "REUSABLE fOOD"],
+    ["description", "RETURN rATES"],
+  ]) {
+    await test.step(`match the ${field} without regard to case`, async () => {
+      const response = await request.get("/api/problems", { params: { q } });
+      await expect(response).toBeOK();
+      expect(await response.json()).toMatchObject({
+        items: [
+          {
+            referenceCode: "EXAMPLE-SUS-01",
+            title: "Track reusable food containers",
+          },
+        ],
+        page: 1,
+        hasMore: false,
+      });
+    });
+  }
+
+  // The seed also contains a draft and a published item in a draft domain.
+  for (const q of ["REDUCE WATER WASTE", "ACCESSIBLE COMMUNITY"]) {
+    const response = await request.get("/api/problems", { params: { q } });
+    await expect(response).toBeOK();
+    expect(await response.json()).toMatchObject({ items: [], hasMore: false });
+  }
+});
+
+test("problem cards disclose descriptions and reset paging when searching", async ({
+  page,
+}) => {
+  const domainId = "503bd4d1-3d89-4656-a3f1-d63d90654ef1";
+  const first = {
+    id: "a5a3b423-e38d-418d-9de6-71385c2879c7",
+    domainId,
+    title: "Multimodal Industrial Knowledge Intelligence Platform",
+    description: "Retrieve relevant equipment maintenance procedures.",
+    referenceCode: "AIML-01",
+  };
+  const last = {
+    id: "c08442e6-b54f-4a03-9fb8-ca63c4dd79de",
+    domainId,
+    title: "Autonomous Agricultural Intelligence and Crop Advisory System",
+    description: "Retrieve advice for crop diseases.",
+    referenceCode: "AIML-09",
+  };
+  await page.route("**/api/domains?*", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            id: domainId,
+            name: "AIML",
+            slug: "aiml",
+            description: "AI and machine learning challenges.",
+          },
+        ],
+        page: 1,
+        limit: 12,
+        hasMore: false,
+      },
+    }),
+  );
+  await page.route("**/api/problems?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const pageNumber = Number(params.get("page"));
+    const search = params.get("q");
+    const items = [search || pageNumber === 1 ? first : last];
+    return route.fulfill({
+      json: {
+        items,
+        page: pageNumber,
+        limit: 6,
+        hasMore: !search && pageNumber === 1,
+      },
+    });
+  });
+
+  await page.goto("/domains");
+  await expect(page.getByRole("heading", { name: first.title })).toBeVisible();
+  await expect(page.getByText(first.description)).toHaveCount(0);
+  await page.getByRole("button", { name: "Description for AIML-01" }).click();
+  await expect(page.getByText(first.description)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Hide description for AIML-01" })
+    .click();
+  await expect(page.getByText(first.description)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "More problems" }).click();
+  await expect(page.getByText("Page 2", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: last.title })).toBeVisible();
+  await page
+    .getByRole("searchbox", { name: "Search problem statements" })
+    .fill("aiml-01");
+  const searchResponse = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/problems" &&
+      url.searchParams.get("q") === "aiml-01"
+    );
+  });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  expect(new URL((await searchResponse).url()).searchParams.get("page")).toBe(
+    "1",
+  );
+  await expect(page.getByRole("heading", { name: first.title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: last.title })).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(
+    page.getByRole("button", { name: "More problems" }),
+  ).toBeEnabled();
 });

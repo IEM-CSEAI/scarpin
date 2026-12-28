@@ -1305,9 +1305,18 @@ function Tracks({ lowEnd }: { lowEnd: boolean }) {
         aria-labelledby="tracks-title"
       >
         <div className="discipline-stage">
-          <Heading id="tracks-title" first="Seven Magical" accent="Disciplines">
-            Choose a banner to explore its challenges.
-          </Heading>
+          <div>
+            <Heading
+              id="tracks-title"
+              first="Seven Magical"
+              accent="Disciplines"
+            >
+              Choose a banner to explore its challenges.
+            </Heading>
+            <Link className="challenge-catalogue-link" href="/domains">
+              Browse problem statements <Arrow />
+            </Link>
+          </div>
 
           <div className="sorting-hat" aria-hidden="true" />
           <div className="banner-gallery" aria-hidden="true">
@@ -2064,7 +2073,7 @@ function SponsorsAndRegistration() {
               Sign in <Arrow />
             </Link>
           </div>
-          <Link className="registration-challenges" href="/domains">
+          <Link className="challenge-catalogue-link" href="/domains">
             Browse challenges <Arrow />
           </Link>
         </div>
