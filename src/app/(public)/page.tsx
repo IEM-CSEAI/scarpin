@@ -1,3 +1,4 @@
+import { InlineScript } from "@/components/public/experience/components/InlineScript";
 import Motion from "@/components/public/experience/animation/Motion";
 import {
   Navigation,
@@ -48,7 +49,7 @@ export default function HomePage() {
   const registrationOpen = Boolean(registration);
   return (
     <div className="event-experience">
-      <script>{prepareArrival}</script>
+      <InlineScript>{prepareArrival}</InlineScript>
       <Navigation registration={registration} />
       <main>
         <Hero registration={registration} />

@@ -174,6 +174,35 @@ test("enabling motion defers landscape layers until the hero returns", async ({
     .toBe(true);
 });
 
+test("returning home renders the arrival script without React script warnings", async ({
+  page,
+}) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (/script tag|hydration|did not match/i.test(message.text()))
+      warnings.push(message.text());
+  });
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "InnoFusion 4.0", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("#home")).toHaveAttribute(
+    "data-quality",
+    /^(hd|portrait)$/,
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.scripts).some(
+          (script) =>
+            script.type === "text/plain" &&
+            script.textContent?.includes("data-arrival-pending"),
+        ),
+      ),
+    )
+    .toBe(true);
+  expect(warnings).toEqual([]);
+});
+
 test("a fresh homepage paints the loader before hydration", async ({
   page,
 }) => {
