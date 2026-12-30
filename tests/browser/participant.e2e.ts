@@ -100,6 +100,55 @@ test("restoring the cached homepage dismisses an in-progress cinematic intro", a
   ).toBeVisible();
 });
 
+test("returning to the hero loads its landscape layers after a deep link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "deviceMemory", { value: 8 });
+    Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 });
+    const disableSmoothScroll = () => {
+      document.documentElement?.style.setProperty(
+        "scroll-behavior",
+        "auto",
+        "important",
+      );
+    };
+    disableSmoothScroll();
+    document.addEventListener("readystatechange", disableSmoothScroll, {
+      once: true,
+    });
+  });
+  let releasePoster = () => {};
+  const posterGate = new Promise<void>((resolve) => {
+    releasePoster = resolve;
+  });
+  await page.route("**/hd/183.jpg", async (route) => {
+    await posterGate;
+    await route.continue();
+  });
+  await page.goto("/#timeline", { waitUntil: "domcontentloaded" });
+  const hero = page.locator("#home");
+  await expect(hero).toHaveAttribute("data-paused", "");
+  releasePoster();
+
+  const poster = hero.locator("img[data-poster]");
+  await expect
+    .poll(() =>
+      poster.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await page.waitForTimeout(500);
+  const plate = hero.locator('[data-layer="plate"] img');
+  await expect(plate).not.toHaveAttribute("src", /plate\.webp$/);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(hero).not.toHaveAttribute("data-paused", "");
+  await expect(hero).not.toHaveAttribute("data-light-motion", "");
+  await expect
+    .poll(() => plate.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+});
+
 test("the loader reaches 100% before unlocking even when the movie stalls", async ({
   page,
 }) => {
@@ -151,6 +200,10 @@ test("event registration and on-site idea submission have separate entry points"
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-arrival-mounted",
     "true",
+  );
+  await expect(page.locator("#home")).toHaveAttribute(
+    "data-quality",
+    /^(hd|portrait)$/,
   );
 
   const registration = page.getByRole("region", {
@@ -271,6 +324,24 @@ test("the landing chapters cover an ultrawide viewport", async ({ page }) => {
   );
 });
 
+test("the navigation dialog closes at the desktop breakpoint", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto("/#timeline");
+  const primary = page.locator('header nav[aria-label="Primary"]');
+  const menu = page.getByRole("dialog", { name: "Navigation" });
+  await expect(primary).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(menu).toBeVisible();
+  await expect(primary).toBeHidden();
+  await page.setViewportSize({ width: 1281, height: 900 });
+  await expect(menu).toBeHidden();
+  await expect(primary).toBeVisible();
+});
+
 test("the timeline light traces the curve forward and back on both layouts", async ({
   page,
 }) => {
@@ -383,13 +454,20 @@ test("the visible disciplines automatically rotate through all seven in order", 
   page,
 }) => {
   await page.goto("/#tracks");
+  await expect(page.locator("#home")).toHaveAttribute(
+    "data-quality",
+    /^(hd|portrait)$/,
+  );
   await page.addStyleTag({
     content: "html { scroll-behavior: auto !important; }",
   });
   const exhibit = page.locator("#tracks .exhibit");
-  await exhibit.evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
+  await expect(async () => {
+    await exhibit.evaluate((element) =>
+      element.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(exhibit).toBeInViewport({ ratio: 0.4, timeout: 750 });
+  }).toPass();
   const heading = exhibit.locator(".trackInfo h3");
   for (const name of [
     "AIML",
@@ -403,6 +481,8 @@ test("the visible disciplines automatically rotate through all seven in order", 
   ]) {
     await expect(heading).toHaveText(name, { timeout: 5000 });
   }
+  const announcement = exhibit.locator('[aria-live="polite"]');
+  await expect(announcement).toBeEmpty();
 
   await exhibit.getByRole("button", { name: "Explore AIML" }).click();
   const details = page.getByRole("dialog", { name: "AIML" });
@@ -410,15 +490,15 @@ test("the visible disciplines automatically rotate through all seven in order", 
   await page.waitForTimeout(2700);
   await expect(details).toBeVisible();
   await expect(heading).toHaveText("AIML");
+  await page.keyboard.press("Escape");
+  await exhibit.getByRole("button", { name: "02 Cybersecurity" }).click();
+  await expect(announcement).toContainText("Cybersecurity");
 });
 
 test("the Grounds map unfurls and rolls shut around the UEM venue", async ({
   page,
 }) => {
   await page.goto("/#venue");
-  await page.addStyleTag({
-    content: "html { scroll-behavior: auto !important; }",
-  });
   const grounds = page.getByRole("region", {
     name: "The Enchanted Grounds of UEM",
   });
@@ -432,6 +512,10 @@ test("the Grounds map unfurls and rolls shut around the UEM venue", async ({
     );
   await expect.poll(edge).toBe("0%");
   await expect(seal).toBeVisible();
+  await expect(seal).not.toHaveAttribute("inert", "");
+  await page.addStyleTag({
+    content: "html { scroll-behavior: auto !important; }",
+  });
 
   const scrollToProgress = (progress: number) =>
     grounds.evaluate((element, amount) => {
@@ -772,12 +856,12 @@ test("leader and teammate finish a direct upload and see the scanner verdict", a
     await page
       .getByLabel("Problem statement")
       .selectOption({ label: "Track reusable food containers" });
-    await page.getByLabel("Project title").fill("Reusable campus kits");
+    await page.getByLabel("Idea title").fill("Reusable campus kits");
     await page.getByLabel("Abstract").fill("Reuse tracking for the cafeteria.");
     await page
       .getByLabel("Description")
       .fill("Measure the return rate over one week.");
-    await page.getByLabel("Project file").setInputFiles({
+    await page.getByLabel("Idea file").setInputFiles({
       name: "project.pdf",
       mimeType: "application/pdf",
       buffer: fixture,
@@ -826,7 +910,7 @@ test("leader and teammate finish a direct upload and see the scanner verdict", a
     await expect(teammate.getByText("Submitted", { exact: true })).toBeVisible({
       timeout: 30_000,
     });
-    await expect(teammate.getByLabel("Project file")).toHaveCount(0);
+    await expect(teammate.getByLabel("Idea file")).toHaveCount(0);
   } finally {
     await teammateContext.close();
   }

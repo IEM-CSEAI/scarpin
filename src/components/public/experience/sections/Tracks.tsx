@@ -21,10 +21,27 @@ import { relicImage } from "../rendering/relicImage";
 const Stage = lazy(() => import("@/components/public/experience/three/Stage"));
 const rotationDelay = 2500;
 const wrap = (position: number) => (position + tracks.length) % tracks.length;
-class SafeStage extends Component<{ children: ReactNode }> {
+type SafeStageProps = {
+  children: ReactNode;
+  relic: number;
+  onFailure: () => void;
+};
+
+class SafeStage extends Component<SafeStageProps, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure();
+  }
+  componentDidUpdate(
+    previous: SafeStageProps,
+    previousState: typeof this.state,
+  ) {
+    if (previousState.failed && previous.relic !== this.props.relic) {
+      this.setState({ failed: false });
+    }
   }
   render() {
     return this.state.failed ? null : this.props.children;
@@ -88,7 +105,7 @@ function Viewer({ track }: { track: (typeof tracks)[number] }) {
       <Familiar key={guardian} kind={guardian} placement="track" />
       {mounted && (
         <div className="model">
-          <SafeStage>
+          <SafeStage relic={relic} onFailure={() => setReady(false)}>
             <Suspense fallback={null}>
               <Stage
                 compact={compact}
@@ -104,7 +121,8 @@ function Viewer({ track }: { track: (typeof tracks)[number] }) {
   );
 }
 export function Tracks() {
-  const [index, select] = useState(0);
+  const [selection, setSelection] = useState({ index: 0, manual: false });
+  const { index, manual } = selection;
   const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -115,7 +133,9 @@ export function Tracks() {
   const { title, subtitle, description, brief, pillars, relic, guardian } =
     track;
   const start = useRef<[number, number] | null>(null);
-  const move = (by: number) => select((position) => wrap(position + by));
+  const select = (index: number) => setSelection({ index, manual: true });
+  const move = (by: number) =>
+    setSelection(({ index }) => ({ index: wrap(index + by), manual: true }));
   const rotating = visible && !reading && !focused && !detailsOpen;
   const src = relicImage(relic);
 
@@ -145,12 +165,16 @@ export function Tracks() {
 
   useEffect(() => {
     if (!rotating) return;
-    const next = wrap(index + 1);
+    const next = wrap(selection.index + 1);
     const preview = new Image();
     preview.src = relicImage(tracks[next].relic);
-    const timer = window.setTimeout(() => select(next), rotationDelay);
+    const timer = window.setTimeout(() => {
+      setSelection((current) =>
+        current === selection ? { index: next, manual: false } : current,
+      );
+    }, rotationDelay);
     return () => window.clearTimeout(timer);
-  }, [index, rotating]);
+  }, [selection, rotating]);
 
   return (
     <section className="chapter" id="tracks" aria-labelledby="tracks-title">
@@ -252,20 +276,31 @@ export function Tracks() {
           }}
           onPointerLeave={() => setReading(false)}
         >
-          <div aria-live={rotating ? "off" : "polite"} aria-atomic="true">
-            <motion.div
-              key={index}
-              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, ease: "easeOut" }}
-            >
-              <small>
-                Track 0{index + 1} · {guardians[guardian].name}
-              </small>
-              <h3>{title}</h3>
-              <p className="track-subtitle">{subtitle}</p>
-              <p>{description}</p>
-            </motion.div>
+          <motion.div
+            key={index}
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: "easeOut" }}
+          >
+            <small>
+              Track 0{index + 1} · {guardians[guardian].name}
+            </small>
+            <h3>{title}</h3>
+            <p className="track-subtitle">{subtitle}</p>
+            <p>{description}</p>
+          </motion.div>
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            style={{
+              position: "absolute",
+              width: 1,
+              height: 1,
+              overflow: "hidden",
+              clipPath: "inset(50%)",
+            }}
+          >
+            {manual && `${title}. ${subtitle}. ${description}`}
           </div>
           <button
             type="button"

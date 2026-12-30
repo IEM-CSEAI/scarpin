@@ -46,6 +46,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   let exitMotion: gsap.core.Timeline | undefined;
   let progressMotion: gsap.core.Tween | undefined;
   let landscapeTimer = 0;
+  let landscapeResume: MutationObserver | undefined;
   let deadline = 0;
   let cadenceFrame = 0;
   let sampledScroll = false;
@@ -160,7 +161,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     if (lightMotion) return;
     lightMotion = true;
     layered = false;
-    clearTimeout(landscapeTimer);
+    cancelLandscape();
     root.setAttribute("data-light-motion", "");
     for (const property of sceneStyles.get(stage)?.keys() ?? [])
       stage.style.removeProperty(property);
@@ -227,6 +228,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   reduced.addEventListener(
     "change",
     () => {
+      cancelLandscape();
       void prepareLandscape(
         !reduced.matches && root.hasAttribute("data-settled"),
       );
@@ -319,11 +321,25 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     render();
   }
 
-  function scheduleLandscape() {
-    if (lightMotion || reduced.matches) return;
+  function cancelLandscape() {
     clearTimeout(landscapeTimer);
+    landscapeResume?.disconnect();
+  }
+
+  function scheduleLandscape() {
+    cancelLandscape();
+    if (disposed || layered || lightMotion || reduced.matches) return;
     landscapeTimer = window.setTimeout(() => {
-      if (!root.hasAttribute("data-paused")) void prepareLandscape(true);
+      if (layered) return;
+      if (!root.hasAttribute("data-paused")) {
+        void prepareLandscape(true);
+        return;
+      }
+
+      landscapeResume ??= new MutationObserver(() => {
+        if (!root.hasAttribute("data-paused")) scheduleLandscape();
+      });
+      landscapeResume.observe(root, { attributeFilter: ["data-paused"] });
     }, 300);
   }
 
@@ -536,7 +552,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   return () => {
     disposed = true;
     clearTimeout(deadline);
-    clearTimeout(landscapeTimer);
+    cancelLandscape();
     cancelAnimationFrame(cadenceFrame);
     progressMotion?.kill();
     controller.abort();

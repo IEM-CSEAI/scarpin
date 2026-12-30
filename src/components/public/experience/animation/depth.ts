@@ -41,11 +41,20 @@ export function mountDepth(root: HTMLElement) {
       frame = requestAnimationFrame(paint);
   }
   function reset() {
+    cancelAnimationFrame(frame);
+    frame = 0;
     current?.style.removeProperty("--look-x");
     current?.style.removeProperty("--look-y");
     current = null;
     x = y = dx = dy = 0;
   }
+  fine.addEventListener(
+    "change",
+    (event) => {
+      if (!event.matches) reset();
+    },
+    options,
+  );
   for (const region of regions) {
     region.addEventListener(
       "pointermove",
@@ -72,7 +81,6 @@ export function mountDepth(root: HTMLElement) {
   }
   return () => {
     controller.abort();
-    cancelAnimationFrame(frame);
     reset();
     for (const element of sections) element.style.removeProperty("--travel-y");
   };

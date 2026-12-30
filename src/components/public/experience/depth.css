@@ -1051,6 +1051,8 @@
 }
 :where(.event-experience) footer .wordmark span {
   color: var(--gold);
+  font: 400 clamp(24px, 2.25vw, 38px) / 1.12 var(--serif);
+  text-transform: uppercase;
 }
 :where(.event-experience) .columns li a {
   color: #f5d495;
@@ -1076,7 +1078,7 @@
   color: #e7deed;
   text-shadow: 0 1px 6px #030207;
 }
-:where(.event-experience) .columns h4 {
+:where(.event-experience) .columns h3 {
   color: #f5d495;
   font-size: 20px;
   margin-bottom: 15px;

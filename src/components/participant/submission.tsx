@@ -25,8 +25,7 @@ const labels: Record<Status["status"], { label: string; message: string }> = {
   },
   SUBMITTED: {
     label: "Submitted",
-    message:
-      "Your file passed verification and your project has been submitted.",
+    message: "Your file passed verification and your idea has been submitted.",
   },
   REJECTED: {
     label: "Rejected",
@@ -116,7 +115,7 @@ export function SubmissionPortal({ userId }: { userId: string }) {
     });
     const file = fields.get("file");
     if (!details.success || !(file instanceof File)) {
-      setError("Complete the project details and select an allowed file.");
+      setError("Complete the idea details and select an allowed file.");
       return;
     }
     const controller = new AbortController();
@@ -234,7 +233,7 @@ export function SubmissionPortal({ userId }: { userId: string }) {
           >
             <h2>Awaiting submission</h2>
             <p>
-              Your team leader will upload the project. Its status will appear
+              Your team leader will submit the idea. Its status will appear
               here.
             </p>
           </section>
@@ -245,12 +244,12 @@ export function SubmissionPortal({ userId }: { userId: string }) {
             <h2>File requirements</h2>
             <p>PDF, PPT, or PPTX. Maximum 10 MiB.</p>
             <p className="portal-spaced">
-              Each team can submit one project. Keep this page open while your
-              file uploads.
+              Each team can submit one idea. Keep this page open while your file
+              uploads.
             </p>
           </aside>
           <section className="portal-panel">
-            <h2>Project details</h2>
+            <h2>Idea details</h2>
             <form className="portal-form" onSubmit={submit}>
               <fieldset
                 className="portal-fieldset"
@@ -261,7 +260,7 @@ export function SubmissionPortal({ userId }: { userId: string }) {
                   domainId={team.domain_id}
                 />
                 <label>
-                  Project title
+                  Idea title
                   <input name="projectTitle" maxLength={160} required />
                 </label>
                 <label>
@@ -278,7 +277,7 @@ export function SubmissionPortal({ userId }: { userId: string }) {
                   />
                 </label>
                 <label>
-                  Project file
+                  Idea file
                   <input
                     name="file"
                     type="file"

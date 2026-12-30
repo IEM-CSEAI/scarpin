@@ -104,18 +104,18 @@ export function Archives() {
           alt=""
         />
         <Familiar kind="fox" placement="archive" />
-        <h3 className="wordmark">
+        <div className="wordmark">
           <Wordmark />
-        </h3>
+        </div>
         <Title name="archives" />
         <div className="columns">
           <div>
-            <h4>Organized by</h4>
+            <h3>Organized by</h3>
             <Logo name="university" /> <Logo name="organizer" />
             <p>University of Engineering and Management, Kolkata</p>
             <p>Institute of Engineering &amp; Management, Kolkata</p>
             <div id="sponsors">
-              <h4>Sponsors</h4>
+              <h3>Sponsors</h3>
               {branding.sponsor ? (
                 <Logo name="sponsor" />
               ) : (
@@ -124,17 +124,17 @@ export function Archives() {
             </div>
           </div>
           <div id="team">
-            <h4>Team contacts</h4>
+            <h3>Team contacts</h3>
             {event.contacts.map((name) => (
               <p key={name}>{name}</p>
             ))}
           </div>
           <div>
-            <h4>Follow InnoFusion</h4>
+            <h3>Follow InnoFusion</h3>
             <Links links={event.social} icons />
           </div>
           <div>
-            <h4>Previous editions</h4>
+            <h3>Previous editions</h3>
             <Links links={event.editions} />
             <a className="up" href="#home">
               Back to top ↑
@@ -142,7 +142,7 @@ export function Archives() {
           </div>
         </div>
         <div className="end">
-          © {new Date().getFullYear()} InnoFusion 4.0. All rights reserved.
+          © {new Date().getUTCFullYear()} InnoFusion 4.0. All rights reserved.
           <small>The magic never ends.</small>
         </div>
       </div>
