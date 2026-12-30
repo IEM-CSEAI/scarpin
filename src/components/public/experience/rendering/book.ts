@@ -70,6 +70,14 @@ export function mountBook(section: HTMLElement) {
     }
   }
 
+  function show(frame: HTMLImageElement, index: number) {
+    const tile = (index / 3) % 9;
+    frame.style.transform = `translate3d(${(-(tile % 3) * 100) / 3}%, ${(-Math.floor(tile / 3) * 100) / 3}%, 0)`;
+    if (frame !== host.firstChild) host.replaceChildren(frame);
+    host.dataset.frame = String(index);
+    painted = index;
+  }
+
   function paint() {
     raf = 0;
     if (!nearby || stopped) return;
@@ -94,13 +102,7 @@ export function mountBook(section: HTMLElement) {
         next = Math.min(next, Math.max(first, target));
     }
     const frame = cache.get(sheetFor(next));
-    if (frame && (next !== painted || !host.firstChild)) {
-      const tile = (next / 3) % 9;
-      frame.style.transform = `translate3d(${(-(tile % 3) * 100) / 3}%, ${(-Math.floor(tile / 3) * 100) / 3}%, 0)`;
-      if (frame !== host.firstChild) host.replaceChildren(frame);
-      host.dataset.frame = String(next);
-      painted = next;
-    }
+    if (frame && next !== painted) show(frame, next);
     const group = sheetFor(target);
     const wanted = [group, group + direction, group - direction].slice(
       0,
@@ -134,11 +136,16 @@ export function mountBook(section: HTMLElement) {
   observer.observe(section);
 
   return {
-    seek(progress: number) {
-      const index = bookFrame(progress);
+    seek(progress: number, { uniform = false } = {}) {
+      const index = uniform
+        ? 3 * Math.round(80 * progress)
+        : bookFrame(progress);
       if (target === index) return;
       direction = Math.sign(index - target);
       target = index;
+      // An already decoded sheet can follow the scroll update directly.
+      const ready = cache.get(sheetFor(index));
+      if (nearby && ready && index !== painted) show(ready, index);
       schedule();
     },
     destroy() {

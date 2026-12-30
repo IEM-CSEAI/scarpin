@@ -74,8 +74,6 @@ export function Title({
     </div>
   );
 }
-const registrationNoticeId = "registration-notice";
-
 export function Register({
   registration,
   label = "Register",
@@ -85,29 +83,11 @@ export function Register({
   label?: string;
   onClick?: () => void;
 }) {
-  if (registration) {
-    return (
-      <a href={registration.href} className="button gold" onClick={onClick}>
-        {label} <b aria-hidden="true">↗</b>
-      </a>
-    );
-  }
-
+  if (!portalEntryPointsOpen || !registration) return null;
   return (
-    <button
-      type="button"
-      className="button gold"
-      aria-haspopup="dialog"
-      aria-controls={registrationNoticeId}
-      onClick={() => {
-        onClick?.();
-        document
-          .querySelector<HTMLDialogElement>(`#${registrationNoticeId}`)
-          ?.showModal();
-      }}
-    >
-      {label}
-    </button>
+    <a href={registration.href} className="button gold" onClick={onClick}>
+      {label} <b aria-hidden="true">↗</b>
+    </a>
   );
 }
 
@@ -124,35 +104,35 @@ export function Registration({
     >
       <h2 id="registration-title">Registration</h2>
       <p>
-        {registration
+        {portalEntryPointsOpen && registration
           ? `Complete your event registration on ${registration.platform}.`
           : "Starting soon"}
       </p>
-      <div className="registration-actions">
-        <Register
-          registration={registration}
-          label={
-            registration ? `Register on ${registration.platform}` : undefined
-          }
-        />
-        {portalEntryPointsOpen && (
-          <>
+      {portalEntryPointsOpen && (
+        <>
+          <div className="registration-actions">
+            <Register
+              registration={registration}
+              label={
+                registration
+                  ? `Register on ${registration.platform}`
+                  : undefined
+              }
+            />
             <Link href="/domains" className="button">
               Browse challenges
             </Link>
             <Link href="/submission" className="button">
               Submit your idea
             </Link>
-          </>
-        )}
-      </div>
-      {portalEntryPointsOpen && (
-        <p>
-          After registering,{" "}
-          <Link href="/sign-up">create a portal account</Link> or{" "}
-          <Link href="/sign-in">sign in</Link> to set up your team and submit
-          your idea here.
-        </p>
+          </div>
+          <p>
+            After registering,{" "}
+            <Link href="/sign-up">create a portal account</Link> or{" "}
+            <Link href="/sign-in">sign in</Link> to set up your team and submit
+            your idea here.
+          </p>
+        </>
       )}
     </section>
   );
@@ -263,12 +243,6 @@ export function Navigation({
           />
         </article>
       </dialog>
-      {!registration && (
-        <Modal
-          id={registrationNoticeId}
-          title="Registrations will start soon"
-        />
-      )}
     </>
   );
 }

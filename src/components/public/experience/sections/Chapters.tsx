@@ -40,21 +40,23 @@ export function Hall() {
             A new chapter unfolds.
           </div>
           <div className="hallContent">
-            <div className="bookSpace" aria-hidden="true">
-              <div className="bookFrames" />
-              <img
-                src={openBook}
-                loading="lazy"
-                alt=""
-                width={1280}
-                height={720}
-                fetchPriority="low"
-                onError={(event) => {
-                  const image = event.currentTarget;
-                  if (image.getAttribute("src") !== closedBook)
-                    image.src = closedBook;
-                }}
-              />
+            <div className="hallBookStage">
+              <div className="bookSpace" aria-hidden="true">
+                <div className="bookFrames" />
+                <img
+                  src={openBook}
+                  loading="lazy"
+                  alt=""
+                  width={1280}
+                  height={720}
+                  fetchPriority="low"
+                  onError={(event) => {
+                    const image = event.currentTarget;
+                    if (image.getAttribute("src") !== closedBook)
+                      image.src = closedBook;
+                  }}
+                />
+              </div>
             </div>
             <div className="reading">
               <article>
@@ -208,8 +210,17 @@ export function Timeline() {
     </section>
   );
 }
-function Treasure({ rank, i }: { rank: string; i: number }) {
-  const [open, set] = useState(false);
+function Treasure({
+  rank,
+  i,
+  open,
+  onToggle,
+}: {
+  rank: string;
+  i: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const reward = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const target = reward.current;
@@ -247,7 +258,7 @@ function Treasure({ rank, i }: { rank: string; i: number }) {
         type="button"
         aria-expanded={open}
         aria-controls={`reward-${i}`}
-        onClick={() => set(!open)}
+        onClick={onToggle}
       >
         <PrizeChest index={i} />
         <small>{rank} place</small>
@@ -260,6 +271,7 @@ function Treasure({ rank, i }: { rank: string; i: number }) {
   );
 }
 export function Rewards() {
+  const [openChest, setOpenChest] = useState<number | null>(null);
   return (
     <section className="chapter" id="prizes">
       <Title
@@ -271,7 +283,15 @@ export function Rewards() {
       <div className="vaultDust" aria-hidden="true" />
       <div className="grid">
         {["First", "Second", "Third"].map((rank, i) => (
-          <Treasure key={rank} i={i} rank={rank} />
+          <Treasure
+            key={rank}
+            i={i}
+            rank={rank}
+            open={openChest === i}
+            onToggle={() =>
+              setOpenChest((current) => (current === i ? null : i))
+            }
+          />
         ))}
       </div>
     </section>

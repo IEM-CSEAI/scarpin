@@ -109,7 +109,7 @@ export const questions = [
     "How do I register for the event?",
     portalEntryPointsOpen
       ? "Use Register to complete event registration on the partner platform. Then return here to browse challenges and use your portal account to form a team and submit your idea."
-      : "Registration is starting soon. Use Register for the latest status.",
+      : "Registration is starting soon. Check this page for the opening announcement.",
   ],
   [
     "Is participation individual or team-based?",

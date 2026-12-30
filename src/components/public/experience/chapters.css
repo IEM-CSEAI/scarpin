@@ -134,6 +134,19 @@
   height: 300%;
   max-width: none;
 }
+/* The mark is in a transparent margin shared by every pose and fallback. */
+:where(.event-experience) .bookSpace > :is(.bookFrames, img) {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 79%,
+    87.5% 79%,
+    87.5% 88.5%,
+    100% 88.5%,
+    100% 100%,
+    0 100%
+  );
+}
 :where(.event-experience) .bookFrames:not(:empty) + img {
   visibility: hidden;
 }
