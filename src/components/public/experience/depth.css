@@ -1186,3 +1186,13 @@
     translate: none;
   }
 }
+
+@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
+  :where(.event-experience) .nextChapter {
+    top: 70%;
+  }
+  :where(.event-experience) #tracks {
+    margin-top: -10svh;
+    padding-top: clamp(44px, 6svh, 64px);
+  }
+}

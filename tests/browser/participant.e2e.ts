@@ -58,18 +58,7 @@ test("returning home skips the cinematic intro until the document is reloaded", 
   await skipIntro.click();
   await expect(skipIntro).toBeHidden();
 
-  const header = page.locator(".site-header");
-  const signIn = header.locator(".header-sign-in");
-  if (await signIn.isVisible()) {
-    await signIn.click();
-  } else {
-    await header.getByRole("button", { name: "Menu" }).click();
-    await page
-      .getByRole("dialog", { name: "Navigation" })
-      .getByRole("link", { name: "Sign in", exact: true })
-      .click();
-  }
-  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/sign-in");
   await portalLogo.click();
   await expect(landingLogo).toBeVisible();
   await expect(skipIntro).toBeHidden();
@@ -222,7 +211,7 @@ test("the loader reaches 100% before unlocking even when the movie stalls", asyn
   ).toBeVisible();
 });
 
-test("event registration and on-site idea submission have separate entry points", async ({
+test("registration stays available while the landing page hides portal entry points", async ({
   page,
 }) => {
   await page.route("**/rise.mp4", (route) => route.abort());
@@ -277,11 +266,7 @@ test("event registration and on-site idea submission have separate entry points"
     await expect(page).toHaveURL(externalUrl);
     await page.goto("/#registration");
   } else {
-    await expect(
-      registration.getByText(
-        "The external event registration link will be posted here.",
-      ),
-    ).toBeVisible();
+    await expect(registration.getByText("Starting soon")).toBeVisible();
     const viewport = page.viewportSize();
     await page.goto("/#timeline");
     const navigation = await headerOrMenu();
@@ -310,9 +295,11 @@ test("event registration and on-site idea submission have separate entry points"
     await page.goto("/#registration");
   }
 
-  await registration
-    .getByRole("link", { name: "Create a portal account" })
-    .click();
+  const portalLinks = page.locator(
+    'a:is([href="/sign-in"], [href="/sign-up"], [href="/domains"], [href="/submission"])',
+  );
+  await expect(portalLinks).toHaveCount(0);
+  await page.goto("/sign-up");
   await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-arrival-mounted",
@@ -326,8 +313,7 @@ test("event registration and on-site idea submission have separate entry points"
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 
-  await page.goto("/#registration");
-  await registration.getByRole("link", { name: "Browse challenges" }).click();
+  await page.goto("/domains");
   await expect(page).toHaveURL(/\/domains$/);
   await expect(
     page.getByRole("heading", { name: "Find your challenge." }),
@@ -687,11 +673,12 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   const milestones = timeline.getByRole("list", { name: "Event milestones" });
   await expect(milestones.getByRole("listitem")).toHaveCount(5);
   await expect(milestones.locator("[data-timeline-marker]")).toHaveCount(5);
+  await expect(
+    milestones.getByText("Starting soon", { exact: true }),
+  ).toBeVisible();
   await expect(milestones.locator("time")).toHaveText([
-    "31 December 2026",
     "3 April 2027",
     "15 May 2027",
-    "10 May 2027",
     "27 June 2027",
   ]);
   await expect(

@@ -302,7 +302,7 @@
   animation: none;
 }
 :where(.event-experience)[data-tier="low"] .model,
-:where(.event-experience)[data-tier="low"] .bookSpace {
+:where(.event-experience):is([data-tier="low"], [data-tier="balanced"]) .bookSpace {
   filter: none;
 }
 /* Never paint a scheduled milestone onto the decorative pending arc. */
@@ -347,6 +347,21 @@
   opacity: 1;
   visibility: visible;
   transform: none;
+}
+
+:where(.event-experience) .site-header .header-logos {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(7px, 0.85vw, 13px);
+}
+:where(.event-experience) .header-logos .brand {
+  width: clamp(43px, 4.4vw, 64px);
+  height: clamp(32px, 3.35vw, 46px);
+}
+:where(.event-experience) .header-logos .brand:last-child {
+  width: clamp(40px, 4.3vw, 60px);
+  height: clamp(40px, 4.3vw, 60px);
 }
 
 :where(.event-experience) .site-header .event-account {

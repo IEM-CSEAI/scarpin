@@ -157,6 +157,9 @@ export function Timeline() {
                 </span>
                 <div className={timeline.copy}>
                   <h3>{milestone.name}</h3>
+                  {milestone.status && (
+                    <p className={timeline.date}>{milestone.status}</p>
+                  )}
                   {dates && (
                     <p className={timeline.date}>
                       <time dateTime={dates.start}>

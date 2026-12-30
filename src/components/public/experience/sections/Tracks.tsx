@@ -1,4 +1,5 @@
 "use client";
+import { portalEntryPointsOpen } from "../config/event";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -184,7 +185,11 @@ export function Tracks() {
         <h2 id="tracks-title">
           The Seven Magical <span>Disciplines</span>
         </h2>
-        <p>Explore each discipline and browse the published challenges.</p>
+        <p>
+          {portalEntryPointsOpen
+            ? "Explore each discipline and browse the published challenges."
+            : "Explore the seven hackathon disciplines."}
+        </p>
       </div>
       <div
         ref={exhibit}
@@ -318,9 +323,11 @@ export function Tracks() {
           </button>
         </div>
       </div>
-      <Link className="button gold catalogue-entry" href="/domains">
-        Browse challenges
-      </Link>
+      {portalEntryPointsOpen && (
+        <Link className="button gold catalogue-entry" href="/domains">
+          Browse challenges
+        </Link>
+      )}
       <Modal
         title={title}
         id="discipline"
@@ -340,9 +347,11 @@ export function Tracks() {
             <li key={pillar}>{pillar}</li>
           ))}
         </ul>
-        <Link className="button gold" href="/domains">
-          Browse challenges
-        </Link>
+        {portalEntryPointsOpen && (
+          <Link className="button gold" href="/domains">
+            Browse challenges
+          </Link>
+        )}
       </Modal>
     </section>
   );

@@ -1,3 +1,4 @@
+import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Keep the hero camera tied to the intro and scroll. Only chapter artwork
@@ -6,18 +7,26 @@ export function mountDepth(root: HTMLElement) {
   const sections = root.querySelectorAll<HTMLElement>(
     ".relic, .chest, .knowledge .reveal, .chapter > .heading, .dial, .stacks, .masonry",
   );
-  for (const el of sections) {
-    const update = ({ progress }: ScrollTrigger) =>
-      el.style.setProperty("--travel-y", (progress * 2 - 1).toFixed(4));
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start: "top bottom",
-      end: "bottom top",
-      onRefresh: update,
-      onUpdate: update,
-    });
-    update(trigger);
-  }
+  // The secondary tilt of chapter artwork is for desktop pointers. Touch
+  // scrolling only needs the primary book, route and map choreography.
+  const depthMedia = gsap.matchMedia();
+  depthMedia.add("(hover: hover) and (pointer: fine)", () => {
+    for (const el of sections) {
+      const update = ({ progress }: ScrollTrigger) =>
+        el.style.setProperty("--travel-y", (progress * 2 - 1).toFixed(4));
+      const trigger = ScrollTrigger.create({
+        trigger: el,
+        start: "top bottom",
+        end: "bottom top",
+        onRefresh: update,
+        onUpdate: update,
+      });
+      update(trigger);
+    }
+    return () => {
+      for (const el of sections) el.style.removeProperty("--travel-y");
+    };
+  });
   const fine = matchMedia("(hover:hover) and (pointer:fine)");
   const regions = root.querySelectorAll<HTMLElement>(
     ".track, .treasure, .knowledge .reveal, .hallStage, header .button, #home .button",
@@ -82,6 +91,6 @@ export function mountDepth(root: HTMLElement) {
   return () => {
     controller.abort();
     reset();
-    for (const element of sections) element.style.removeProperty("--travel-y");
+    depthMedia.revert();
   };
 }

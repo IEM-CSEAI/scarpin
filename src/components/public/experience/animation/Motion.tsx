@@ -84,6 +84,35 @@ function mountChapters(experience: HTMLElement) {
     const stage = hall?.querySelector<HTMLElement>(".hallStage");
     if (!hall || !reading || !article || !stage) return;
     const book = mountBook(hall);
+    // Scope inherited CSS variables to the layers that actually consume them.
+    const channel = (name: string, selector: string) => {
+      const layers = hall.querySelectorAll<HTMLElement>(selector);
+      let previous = "";
+      return {
+        set(value: number) {
+          const next = value.toFixed(4);
+          if (next === previous) return;
+          previous = next;
+          for (const layer of layers) layer.style.setProperty(name, next);
+        },
+        clear() {
+          for (const layer of layers) layer.style.removeProperty(name);
+        },
+      };
+    };
+    const channels = {
+      pageGlow: channel("--page-glow", ".bookSpace, .candlelight"),
+      bookLight: channel("--book-light", ".bookSpace, .candlelight"),
+      sparks: channel("--release", ".bookSparks"),
+      exit: channel("--hall-exit", ".hall"),
+      chapter: channel("--chapter", ".chapterIntro, .bookSpace"),
+      heading: channel("--heading", ".reading .heading"),
+      first: channel("--first", ".bookSpace, article > p:first-of-type"),
+      second: channel("--second", "article > p + p, .facts"),
+      pan: channel("--pan", ".reading article"),
+      imagination: channel("--imagination", ".nextChapter"),
+    };
+    const keys = Object.keys(channels) as (keyof typeof channels)[];
     const removeDepth = mountDepth(experience);
     // Measure only on reflow. The text can travel without displacing the book.
     const measureCopy = () => {
@@ -99,17 +128,7 @@ function mountChapters(experience: HTMLElement) {
       "#hall",
       (el, p) => {
         const scene = hallScene(p);
-        const style = el.style;
-        style.setProperty("--page-glow", String(scene.pageGlow));
-        style.setProperty("--book-light", String(scene.bookLight));
-        style.setProperty("--release", String(scene.sparks));
-        style.setProperty("--hall-exit", String(scene.exit));
-        style.setProperty("--chapter", String(scene.chapter));
-        style.setProperty("--heading", String(scene.heading));
-        style.setProperty("--first", String(scene.first));
-        style.setProperty("--second", String(scene.second));
-        style.setProperty("--pan", String(scene.pan));
-        style.setProperty("--imagination", String(scene.imagination));
+        for (const key of keys) channels[key].set(scene[key]);
         el.toggleAttribute("data-reading", scene.second > 0);
         el.toggleAttribute("data-lit", scene.hall > 0);
         el.toggleAttribute("data-chapter", scene.chapter > 0);
@@ -148,19 +167,7 @@ function mountChapters(experience: HTMLElement) {
       hall.removeAttribute("data-lit");
       hall.removeAttribute("data-chapter");
       hall.removeAttribute("data-next");
-      for (const key of [
-        "--release",
-        "--page-glow",
-        "--book-light",
-        "--hall-exit",
-        "--chapter",
-        "--imagination",
-        "--heading",
-        "--first",
-        "--second",
-        "--pan",
-      ])
-        hall.style.removeProperty(key);
+      for (const key of keys) channels[key].clear();
     };
   });
   // Refresh when content changes the positions of later scenes.

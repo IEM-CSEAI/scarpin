@@ -124,6 +124,16 @@
   width: 100%;
   height: 100%;
 }
+:where(.event-experience) .bookFrames {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+:where(.event-experience) .bookFrames img {
+  width: 300%;
+  height: 300%;
+  max-width: none;
+}
 :where(.event-experience) .bookFrames:not(:empty) + img {
   visibility: hidden;
 }

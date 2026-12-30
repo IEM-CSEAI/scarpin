@@ -4,6 +4,7 @@ type Milestone = {
   description: string;
   dates?: { start: string; end?: string };
   art?: string;
+  status?: string;
 };
 
 export const milestones: readonly Milestone[] = [
@@ -12,7 +13,7 @@ export const milestones: readonly Milestone[] = [
     name: "Registration Opens",
     description:
       "Register for InnoFusion 4.0 through the event’s registration partner.",
-    dates: { start: "2026-12-31" },
+    status: "Starting soon",
     art: "time0.webp",
   },
   {
@@ -25,8 +26,7 @@ export const milestones: readonly Milestone[] = [
   {
     id: "registration-closes",
     name: "Registration Closes",
-    description: "Complete your registration by this date.",
-    dates: { start: "2027-05-10" },
+    description: "The registration deadline will be announced.",
   },
   {
     id: "idea-submission-results",

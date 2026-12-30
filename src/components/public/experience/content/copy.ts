@@ -1,3 +1,5 @@
+import { portalEntryPointsOpen } from "../config/event";
+
 export const tracks = [
   {
     title: "AIML",
@@ -105,7 +107,9 @@ export const questions = [
   ],
   [
     "How do I register for the event?",
-    "Use Register to complete event registration on the partner platform. Then return here to browse challenges and use your portal account to form a team and submit your idea.",
+    portalEntryPointsOpen
+      ? "Use Register to complete event registration on the partner platform. Then return here to browse challenges and use your portal account to form a team and submit your idea."
+      : "Registration is starting soon. Use Register for the latest status.",
   ],
   [
     "Is participation individual or team-based?",
@@ -113,7 +117,7 @@ export const questions = [
   ],
   [
     "What are the available tracks?",
-    `${tracks.map((track) => track.title).join(" · ")}. Browse the challenge catalogue for published problem statements.`,
+    `${tracks.map((track) => track.title).join(" · ")}.${portalEntryPointsOpen ? " Browse the challenge catalogue for published problem statements." : ""}`,
   ],
   [
     "Is there a registration fee?",
