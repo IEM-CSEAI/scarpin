@@ -1,10 +1,4 @@
-import {
-  descentStart,
-  entranceSeconds,
-  heroLength,
-  heroScene,
-  reveal as revealLength,
-} from "./journey";
+import { entranceSeconds, heroScene } from "./journey";
 import {
   entranceSource,
   heroSize,
@@ -18,7 +12,10 @@ import gsap from "gsap";
 export function mountHero(root: HTMLElement, playIntro: boolean) {
   gsap.registerPlugin(ScrollTrigger);
   const loader = root.querySelector<HTMLElement>("#loader")!;
-  const progress = loader.querySelector("span")!;
+  const progress = loader.querySelector<HTMLElement>("[data-progress]")!;
+  const progressRing = loader.querySelector<SVGCircleElement>(
+    "[data-progress-ring]",
+  )!;
   const poster = root.querySelector<HTMLImageElement>("[data-poster]")!;
   const video = root.querySelector<HTMLVideoElement>("[data-entrance]")!;
   const frame = video.parentElement!;
@@ -47,16 +44,24 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     for (const element of blocked) element.inert = value;
   };
   let exitMotion: gsap.core.Timeline | undefined;
+  let progressMotion: gsap.core.Tween | undefined;
+  let landscapeTimer = 0;
+  let deadline = 0;
+  let cadenceFrame = 0;
+  let sampledScroll = false;
   const controller = new AbortController();
   const { signal } = controller;
   let watchdog = 0;
   let cleanupTimer = 0;
   let carry: gsap.core.Tween | undefined;
   let fade: gsap.core.Tween | undefined;
-  const { light, limited } = quality();
+  const initialBudget = quality();
+  let lightMotion = initialBudget.compact;
+  root.toggleAttribute("data-light-motion", lightMotion);
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const intro =
     playIntro &&
-    !light &&
+    !initialBudget.light &&
     !reduced.matches &&
     (!location.hash || location.hash === "#home") &&
     scrollY < 2;
@@ -83,13 +88,17 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
         ?.focus({ preventScroll: true });
   }
   function finishEntrance() {
-    gsap.ticker.remove(followFilm);
+    video.removeEventListener("timeupdate", followFilm);
     clearTimeout(watchdog);
     root.removeAttribute("data-entering");
+    root.removeAttribute("data-intro-reveal");
     video.pause();
     root.toggleAttribute("data-settled", true);
     // Let the compositor present the landscape before tearing down the decoder.
-    cleanupTimer = window.setTimeout(releaseVideo, 600);
+    cleanupTimer = window.setTimeout(() => {
+      releaseVideo();
+      scheduleLandscape();
+    }, 350);
   }
   function dissolve(duration: number) {
     if (disposed || fade) return;
@@ -111,10 +120,17 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
       (root.dataset.loaded === "true" && !root.hasAttribute("data-entering"))
     )
       return;
+    progressMotion?.kill();
+    clearTimeout(deadline);
     exitMotion?.kill();
     dissolve(0.28);
   }
+  function waitForPlayback() {
+    clearTimeout(watchdog);
+    watchdog = window.setTimeout(reveal, 1600);
+  }
   function followFilm() {
+    waitForPlayback();
     const remaining = video.duration - video.currentTime;
     if (!Number.isFinite(remaining)) return;
     // The video, still and parallax layers share the same moving camera.
@@ -130,10 +146,6 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     if (remaining <= 0.48) dissolve(0.48);
   }
   async function prepareEntrance() {
-    if (!intro) return;
-    const url = entranceSource(size);
-    if (disposed || !intro || exitMotion || root.dataset.loaded === "true")
-      return;
     video.muted = true;
     video.preload = "auto";
     await new Promise<void>((resolve) => {
@@ -141,8 +153,36 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
       video.addEventListener("canplay", finish, { once: true, signal });
       video.addEventListener("error", finish, { once: true, signal });
       signal.addEventListener("abort", finish, { once: true });
-      video.src = url;
+      video.src = entranceSource(size);
     });
+  }
+  function simplifyMotion() {
+    if (lightMotion) return;
+    lightMotion = true;
+    layered = false;
+    clearTimeout(landscapeTimer);
+    root.setAttribute("data-light-motion", "");
+    for (const property of sceneStyles.get(stage)?.keys() ?? [])
+      stage.style.removeProperty(property);
+    sceneStyles.delete(stage);
+    render();
+  }
+  function watchCadence() {
+    if (cadenceFrame || lightMotion || reduced.matches || document.hidden)
+      return;
+    let last = performance.now();
+    let samples = 0;
+    let slow = 0;
+    const sample = (now: number) => {
+      cadenceFrame = 0;
+      if (document.hidden || reduced.matches || lightMotion) return;
+      const gap = now - last;
+      last = now;
+      if (++samples > 1 && gap > 32) slow++;
+      if (slow >= 6) simplifyMotion();
+      else if (samples < 13) cadenceFrame = requestAnimationFrame(sample);
+    };
+    cadenceFrame = requestAnimationFrame(sample);
   }
   function playEntrance() {
     if (!intro || video.readyState < 2) return;
@@ -155,8 +195,8 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     video.addEventListener("ended", reveal, { once: true, signal });
     video.addEventListener("error", reveal, { once: true, signal });
     // Always release the page even when a decoder stalls or autoplay is denied.
-    watchdog = window.setTimeout(reveal, 10000);
-    gsap.ticker.add(followFilm);
+    waitForPlayback();
+    video.addEventListener("timeupdate", followFilm, { signal });
     video.play().catch(reveal);
   }
   experience
@@ -187,7 +227,9 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   reduced.addEventListener(
     "change",
     () => {
-      void prepareLandscape();
+      void prepareLandscape(
+        !reduced.matches && root.hasAttribute("data-settled"),
+      );
       if (!reduced.matches) return;
       reveal();
       carry?.kill();
@@ -203,7 +245,8 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   );
   function part() {
     if (disposed || root.dataset.loaded === "true") return;
-    loader.dataset.exiting = "true";
+    root.setAttribute("data-intro-reveal", "");
+    watchCadence();
     exitMotion = gsap.timeline({
       onComplete: () => {
         if (!root.hasAttribute("data-entering")) reveal();
@@ -218,8 +261,8 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
           y: (i) => -innerHeight * (0.13 + (i % 4) * 0.085),
           rotation: (_, el) => Number(el.dataset.bat) * 25,
           scale: (i) => (i % 3 === 0 ? 1.7 : 0.72),
-          duration: (i) => 0.76 + (i % 4) * 0.09,
-          stagger: 0.032,
+          duration: 0.66,
+          stagger: 0.022,
         },
         0,
       )
@@ -228,12 +271,12 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
         {
           x: (_, el) => Number(el.dataset.cloud) * innerWidth * 1.03,
           y: "-12vh",
-          duration: 1.35,
+          duration: 0.72,
         },
         0.12,
       )
-      .call(playEntrance, [], 0.55)
-      .to(loader, { autoAlpha: 0, duration: 0.76 }, 0.58);
+      .call(playEntrance, [], 0.26)
+      .to(loader, { autoAlpha: 0, duration: 0.38 }, 0.32);
   }
   const displaySize = () => heroSize(phone.matches);
   let size = displaySize();
@@ -241,7 +284,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
 
   // Prepare one registered scene, including the fallback for a failed plane.
   // No landscape requests or frame decodes are needed while scrolling.
-  async function prepareLandscape() {
+  async function prepareLandscape(includeLayers: boolean) {
     const request = ++generation;
     size = displaySize();
     layered = false;
@@ -257,7 +300,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
       return load(poster, heroFrame("183"));
     });
     const planes =
-      light || reduced.matches
+      !includeLayers || lightMotion || reduced.matches
         ? []
         : layers.map(async (image) => {
             const layer = image.parentElement?.dataset.layer;
@@ -268,6 +311,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     posterReady = ready[planes.length].status === "fulfilled";
     root.toggleAttribute("data-no-poster", !posterReady);
     layered =
+      !lightMotion &&
       planes.length > 0 &&
       ready
         .slice(0, planes.length)
@@ -275,13 +319,65 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     render();
   }
 
-  function preload(url: string) {
-    const image = new Image();
-    image.src = url;
-    return image.decode();
+  function scheduleLandscape() {
+    if (lightMotion || reduced.matches) return;
+    clearTimeout(landscapeTimer);
+    landscapeTimer = window.setTimeout(() => {
+      if (!root.hasAttribute("data-paused")) void prepareLandscape(true);
+    }, 300);
   }
 
   const playhead = { progress: 0 };
+  // On the lighter path update the layers that consume each value directly.
+  // A transform update then leaves the rest of the sticky stage untouched.
+  const title = stage.querySelector<HTMLElement>("h1")!;
+  const shade = stage.querySelector<HTMLElement>("[data-hero-shade]")!;
+  const courier = stage.querySelector<HTMLElement>("[data-hero-courier]")!;
+  const copy = [
+    ...stage.querySelectorAll<HTMLElement>("[data-hero-copy]"),
+    courier,
+  ];
+  const caption = stage.querySelector<HTMLElement>("[data-caption]")!;
+  const cue = stage.querySelector<HTMLElement>('a[href="#discovery"]')!;
+  const pass = stage.querySelector<HTMLElement>("[data-pass]")!;
+  const interior = stage.querySelector<HTMLElement>("[data-interior]")!;
+  const layerTargets: Readonly<Record<string, readonly HTMLElement[]>> = {
+    "--compose": [frame, title, shade, courier],
+    "--approach": [frame, title],
+    "--intro": [title],
+    "--descent": [frame],
+    "--title-position": [title],
+    "--landscape": [frame],
+    "--beyond": [caption],
+    "--cover": [pass],
+    "--warmth": [interior],
+    "--interior": [interior],
+    "--push": [frame, courier],
+    "--details": copy,
+    "--details-visible": copy,
+    "--cue": [cue],
+    "--cue-visible": [cue],
+  };
+  const sceneStyles = new Map<HTMLElement, Map<string, string>>();
+  function setSceneStyle(name: string, value: number | string) {
+    const next =
+      typeof value === "number"
+        ? String(Math.round(value * 10000) / 10000)
+        : value;
+    const targets = lightMotion ? layerTargets[name] : [stage];
+    if (!targets) return;
+    for (const target of targets) {
+      let styles = sceneStyles.get(target);
+      if (!styles) {
+        styles = new Map();
+        sceneStyles.set(target, styles);
+      }
+      if (styles.get(name) === next) continue;
+      styles.set(name, next);
+      target.style.setProperty(name, next);
+    }
+  }
+  let frameVisible: boolean | undefined;
 
   // The sticky stage supplies pinning. Every reveal shares this one playhead.
   function render() {
@@ -295,9 +391,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     const cue = 1 - range(p, 0.02, 0.15);
     const compose = reduced.matches ? 1 : scene.compose;
 
-    const depth = reduced.matches
-      ? 0
-      : compose * (limited ? 0.66 : 1) * (1 - range(pan, 0.2, 0.95));
+    const depth = reduced.matches ? 0 : compose * (1 - range(pan, 0.2, 0.95));
     // Return to the intact painting while the layers converge, never while
     // the two castle silhouettes are still separated.
     const valley = range(pan, 0.75, 1);
@@ -310,58 +404,40 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
       : !posterReady
         ? 1
         : range(compose, 0, 0.2) * (1 - valley);
-    root.style.setProperty("--compose", String(compose));
-    root.style.setProperty(
-      "--approach",
-      reduced.matches ? "0" : String(compose * (1 - pan)),
-    );
-    root.style.setProperty("--intro", String(title));
-    root.style.setProperty(
-      "--rim",
-      reduced.matches ? "0" : String(compose * (1 - scene.details)),
-    );
-    root.style.setProperty("--descent", String(pan));
-    root.style.setProperty(
+    setSceneStyle("--compose", compose);
+    setSceneStyle("--approach", reduced.matches ? 0 : compose * (1 - pan));
+    setSceneStyle("--intro", title);
+    setSceneStyle("--rim", reduced.matches ? 0 : compose * (1 - scene.details));
+    setSceneStyle("--descent", pan);
+    setSceneStyle(
       "--title-position",
-      reduced.matches ? "1" : String(scene.titlePosition),
+      reduced.matches ? 1 : scene.titlePosition,
     );
-    root.style.setProperty("--landscape", String(landscape));
-    root.style.setProperty("--beyond", String(caption));
-    root.style.setProperty(
-      "--cover",
-      reduced.matches ? "0" : String(scene.cover),
-    );
-    root.style.setProperty("--fog", reduced.matches ? "0" : String(scene.fog));
-    root.style.setProperty(
-      "--warmth",
-      reduced.matches ? "0" : String(scene.warmth),
-    );
+    setSceneStyle("--landscape", landscape);
+    setSceneStyle("--beyond", caption);
+    setSceneStyle("--cover", reduced.matches ? 0 : scene.cover);
+    setSceneStyle("--fog", reduced.matches ? 0 : scene.fog);
+    setSceneStyle("--warmth", reduced.matches ? 0 : scene.warmth);
     root.toggleAttribute("data-beyond", caption > 0);
-    root.style.setProperty(
-      "--interior",
-      reduced.matches ? "0" : String(scene.interior),
-    );
-    root.style.setProperty(
-      "--push",
-      reduced.matches ? "0" : String(scene.push),
-    );
-    frame.style.visibility = landscape > 0 ? "visible" : "hidden";
-    root.style.setProperty("--details", String(details));
-    root.style.setProperty(
-      "--details-visible",
-      details > 0 ? "visible" : "hidden",
-    );
-    root.style.setProperty("--cue", String(cue));
-    root.style.setProperty("--cue-visible", cue > 0 ? "visible" : "hidden");
-    root.style.setProperty("--blend", String(blend));
-    root.style.setProperty("--moon", `${depth * (pan * 11 - 2.2)}%`);
-    root.style.setProperty("--castle", `${-depth * 3.6}%`);
-    root.style.setProperty("--scale", String(1 + 0.02 * depth));
+    setSceneStyle("--interior", reduced.matches ? 0 : scene.interior);
+    setSceneStyle("--push", reduced.matches ? 0 : scene.push);
+    if (frameVisible !== landscape > 0) {
+      frameVisible = landscape > 0;
+      frame.style.visibility = frameVisible ? "visible" : "hidden";
+    }
+    setSceneStyle("--details", details);
+    setSceneStyle("--details-visible", details > 0 ? "visible" : "hidden");
+    setSceneStyle("--cue", cue);
+    setSceneStyle("--cue-visible", cue > 0 ? "visible" : "hidden");
+    setSceneStyle("--blend", blend);
+    setSceneStyle("--moon", `${(depth * (pan * 11 - 2.2)).toFixed(4)}%`);
+    setSceneStyle("--castle", `${(-depth * 3.6).toFixed(4)}%`);
+    setSceneStyle("--scale", 1 + 0.02 * depth);
   }
-  // Ease discrete wheel steps only during the camera move. Preserve native
-  // scroll positions, anchor navigation and the timing of the later scenes.
+  // Touch scrolling is already continuous. Smooth desktop wheel steps across
+  // the whole shot, with immediate sync for jumps and at the chapter edges.
   const easeReveal = gsap.quickTo(playhead, "progress", {
-    duration: 0.12,
+    duration: 0.16,
     ease: "power2.out",
     onUpdate: render,
   });
@@ -371,12 +447,19 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     render();
   }
   function scroll(trigger: ScrollTrigger) {
-    const from = playhead.progress * heroLength;
-    const to = trigger.progress * heroLength;
+    if (
+      !sampledScroll &&
+      trigger.isActive &&
+      !root.hasAttribute("data-entering")
+    ) {
+      sampledScroll = true;
+      watchCadence();
+    }
     if (
       reduced.matches ||
-      Math.max(from, to) >= descentStart ||
-      Math.min(from, to) >= revealLength
+      !finePointer.matches ||
+      !trigger.isActive ||
+      Math.abs(playhead.progress - trigger.progress) > 0.18
     ) {
       sync(trigger);
       return;
@@ -391,52 +474,73 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     onRefresh: sync,
   });
   sync(timeline);
-  const scenery = prepareLandscape();
+  const scenery = prepareLandscape(false);
   const wordmark = root.querySelector<HTMLImageElement>("h1 img");
-  const decodeWordmark = wordmark?.decode().catch(() => {
+  wordmark?.decode().catch(() => {
     if (!disposed) wordmark.hidden = true;
   });
-  const tasks = [
-    scenery,
-    prepareEntrance(),
-    document.fonts.load("16px Inter"),
-    document.fonts.load("24px Cormorant"),
-    preload("/innofusion/experience/art/sky.webp"),
-    preload("/innofusion/experience/art/mist.svg"),
-    decodeWordmark ?? Promise.resolve(),
-  ];
 
-  let settled = 0;
-  const ready = Promise.allSettled(
-    tasks.map((task) =>
-      task.finally(() => {
-        if (disposed) return;
-        const percent = Math.floor((++settled * 100) / tasks.length);
-        progress.textContent = `${percent}%`;
-        loader.style.setProperty("--ready", String(percent));
+  if (intro) {
+    // The seal represents progress through the intro, including its handoff.
+    // Only the opening media gates the transition; decorative assets never do.
+    const loading = { value: 0 };
+    let displayed = -1;
+    const paint = () => {
+      const next = Math.round(loading.value);
+      if (next === displayed) return;
+      displayed = next;
+      progress.textContent = `${next}%`;
+      progressRing.setAttribute("stroke-dashoffset", String(100 - next));
+    };
+    paint();
+    progressMotion = gsap.to(loading, {
+      value: 90,
+      duration: 2.6,
+      ease: "power1.out",
+      onUpdate: paint,
+    });
+    const ready = Promise.allSettled([scenery, prepareEntrance()]);
+    Promise.race([
+      ready,
+      new Promise<void>((resolve) => {
+        deadline = window.setTimeout(resolve, 2600);
       }),
-    ),
-  );
-  let deadline = 0;
-  Promise.race([
-    ready,
-    new Promise<void>((resolve) => {
-      deadline = window.setTimeout(resolve, 3500);
-    }),
-  ]).then(() => {
-    clearTimeout(deadline);
-    part();
-  });
+    ]).then(() => {
+      clearTimeout(deadline);
+      if (disposed || root.dataset.loaded === "true") return;
+      progressMotion?.kill();
+      progressMotion = gsap.to(loading, {
+        value: 100,
+        duration: 0.32 + (100 - loading.value) * 0.005,
+        ease: "sine.out",
+        onUpdate: paint,
+        onComplete() {
+          paint();
+          part();
+        },
+      });
+    });
+  } else {
+    void scenery.then(() => {
+      if (!disposed) scheduleLandscape();
+    });
+  }
+
   function checkSize() {
-    if (size !== displaySize()) void prepareLandscape();
+    if (quality().compact) simplifyMotion();
+    if (size !== displaySize())
+      void prepareLandscape(root.hasAttribute("data-settled"));
   }
   window.addEventListener("resize", checkSize);
   reduced.addEventListener("change", render);
   return () => {
     disposed = true;
     clearTimeout(deadline);
+    clearTimeout(landscapeTimer);
+    cancelAnimationFrame(cadenceFrame);
+    progressMotion?.kill();
     controller.abort();
-    gsap.ticker.remove(followFilm);
+    video.removeEventListener("timeupdate", followFilm);
     clearTimeout(watchdog);
     clearTimeout(cleanupTimer);
     carry?.kill();
@@ -450,7 +554,12 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
 
     setBlocked(false);
     root.dataset.loaded = "true";
-    loader.removeAttribute("data-exiting");
+    root.removeAttribute("data-intro-reveal");
+    root.removeAttribute("data-light-motion");
+    for (const [element, styles] of sceneStyles) {
+      for (const property of styles.keys())
+        element.style.removeProperty(property);
+    }
     gsap.set([loader, ...loader.querySelectorAll("[data-bat], [data-cloud]")], {
       clearProps: "transform,opacity,visibility",
     });

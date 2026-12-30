@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import type { EventRegistration } from "@/lib/event-registration";
 import {
   branding,
   chapters,
@@ -41,7 +42,6 @@ export function Logo({ name }: { name: keyof typeof branding }) {
 }
 const sizes = {
   hall: [1560, 408],
-  tracks: [1560, 397],
   timeline: [1560, 406],
   rewards: [1465, 448],
   map: [1560, 389],
@@ -73,15 +73,48 @@ export function Title({
     </div>
   );
 }
-export function Register() {
+const registrationNoticeId = "registration-notice";
+
+export function Register({
+  registration,
+  label = "Register",
+  onClick,
+}: {
+  registration?: EventRegistration;
+  label?: string;
+  onClick?: () => void;
+}) {
+  if (registration) {
+    return (
+      <a href={registration.href} className="button gold" onClick={onClick}>
+        {label} <b aria-hidden="true">↗</b>
+      </a>
+    );
+  }
+
   return (
-    <a href="#registration" className="button gold">
-      Register <b aria-hidden="true">↗</b>
-    </a>
+    <button
+      type="button"
+      className="button gold"
+      aria-haspopup="dialog"
+      aria-controls={registrationNoticeId}
+      onClick={() => {
+        onClick?.();
+        document
+          .querySelector<HTMLDialogElement>(`#${registrationNoticeId}`)
+          ?.showModal();
+      }}
+    >
+      {label}
+    </button>
   );
 }
 
-export function Registration() {
+export function Registration({
+  registration,
+}: {
+  registration?: EventRegistration;
+}) {
   return (
     <section
       className="chapter registration-panel"
@@ -89,18 +122,30 @@ export function Registration() {
       aria-labelledby="registration-title"
     >
       <h2 id="registration-title">Registration</h2>
-      <p>Create an account to start or join a team for InnoFusion 4.0.</p>
+      <p>
+        {registration
+          ? `Complete your event registration on ${registration.platform}.`
+          : "The external event registration link will be posted here."}
+      </p>
       <div className="registration-actions">
-        <Link href="/sign-up" className="button gold">
-          Create an account
-        </Link>
-        <Link href="/sign-in" className="button">
-          Sign in
-        </Link>
+        <Register
+          registration={registration}
+          label={
+            registration ? `Register on ${registration.platform}` : undefined
+          }
+        />
         <Link href="/domains" className="button">
           Browse challenges
         </Link>
+        <Link href="/submission" className="button">
+          Submit your idea
+        </Link>
       </div>
+      <p>
+        After registering, <Link href="/sign-up">create a portal account</Link>{" "}
+        or <Link href="/sign-in">sign in</Link> to set up your team and submit
+        your idea here.
+      </p>
     </section>
   );
 }
@@ -109,13 +154,15 @@ export function Modal({
   id,
   title,
   children,
+  onClose,
 }: {
   id: string;
   title: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  onClose?: () => void;
 }) {
   return (
-    <dialog id={id} aria-label={title} closedby="any">
+    <dialog id={id} aria-label={title} closedby="any" onClose={onClose}>
       <article>
         <form method="dialog">
           <button type="submit" aria-label="Close">
@@ -128,7 +175,11 @@ export function Modal({
     </dialog>
   );
 }
-export function Navigation() {
+export function Navigation({
+  registration,
+}: {
+  registration?: EventRegistration;
+}) {
   const [expanded, setExpanded] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const links = navigation.map(([name, id]) => (
@@ -150,7 +201,7 @@ export function Navigation() {
           <Link className="header-sign-in" href="/sign-in">
             Sign in
           </Link>
-          <Register />
+          <Register registration={registration} />
         </div>
         <button
           type="button"
@@ -188,15 +239,18 @@ export function Navigation() {
               Challenges
             </Link>
           </nav>
-          <Link
-            href="#registration"
-            className="button gold"
+          <Register
+            registration={registration}
             onClick={() => menu.current?.close()}
-          >
-            Register
-          </Link>
+          />
         </article>
       </dialog>
+      {!registration && (
+        <Modal
+          id={registrationNoticeId}
+          title="Registrations will start soon"
+        />
+      )}
     </>
   );
 }

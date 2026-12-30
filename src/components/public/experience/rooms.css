@@ -1,7 +1,6 @@
 /* Architectural layers fade at their edges, including on ultrawide screens. */
 :where(.event-experience) .stacks,
 :where(.event-experience) .masonry,
-:where(.event-experience) .desk,
 :where(.event-experience) .dial {
   position: absolute;
   inset: 0;
@@ -147,52 +146,6 @@
     rotate: 1turn;
   }
 }
-:where(.event-experience) .timepiece {
-  position: relative;
-  aspect-ratio: 1;
-  flex: none;
-}
-:where(.event-experience) .timepiece img {
-  display: block;
-  width: 100%;
-  margin: 0;
-  transform: none;
-}
-:where(.event-experience) .timepiece:nth-child(2)::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  height: 15%;
-  width: 1.1%;
-  left: 49.6%;
-  background: repeating-linear-gradient(#ffeac8 0 2px, transparent 2px 5px);
-  mask-image: linear-gradient(#000, transparent);
-  animation:
-    grains 0.38s linear infinite,
-    drain 12s ease-in-out infinite;
-}
-@keyframes grains {
-  to {
-    background-position: 0 10px;
-  }
-}
-@keyframes drain {
-  0%,
-  40%,
-  55%,
-  90% {
-    opacity: 0.8;
-  }
-  45%,
-  50%,
-  95%,
-  100% {
-    opacity: 0;
-  }
-}
-:where(.event-experience) .observatory .notice {
-  text-shadow: 0 1px 7px #070514;
-}
 :where(.event-experience) .masonry {
   background:
     linear-gradient(#100c1e99, #120a1677 74%, #0c0815dd),
@@ -233,100 +186,6 @@
   }
   :where(.event-experience) .treasure .chest {
     margin-bottom: -4px;
-  }
-}
-:where(.event-experience) .grounds {
-  isolation: isolate;
-}
-:where(.event-experience) .desk {
-  background:
-    radial-gradient(ellipse 55% 72%, transparent 32%, #090814 97%),
-    radial-gradient(ellipse at 23% 49%, #c8864536, transparent 46%),
-    repeating-linear-gradient(94deg, #27151255 0 2px, transparent 2px 118px),
-    linear-gradient(#140b1ee8, #341a13c9),
-    url(/innofusion/experience/art/leather.webp) center / cover;
-}
-:where(.event-experience) .desk::before {
-  content: "";
-  position: absolute;
-  top: 34%;
-  left: -6%;
-  width: 36%;
-  aspect-ratio: 1;
-  background: url(/innofusion/experience/rooms/meridian.svg) center / contain;
-  opacity: 0.19;
-  rotate: 23deg;
-}
-:where(.event-experience) .rod {
-  box-shadow:
-    0 4px 9px #1c0d07c9,
-    inset 2px 0 4px #ffde9a70;
-}
-:where(.event-experience) .paper::after {
-  border-radius: 2%;
-  box-shadow:
-    inset 0 12px 26px #52220026,
-    inset 0 -12px 20px #4c280536;
-}
-:where(.event-experience) .campusLift {
-  translate: 0 calc(-0.48% * var(--print, 1));
-  opacity: var(--print, 1);
-}
-:where(.event-experience) .mapLinks .directions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border: 1px solid #dfb67152;
-  border-radius: var(--nav-radius);
-  padding: 6px 16px;
-  text-align: center;
-  background: #100b16bf;
-}
-:where(.event-experience) .mapLinks .directions:hover {
-  border-color: var(--gold);
-}
-@media (orientation: landscape) and (min-height: 701px) {
-  :where(.event-experience) .grounds .scroll {
-    width: min(94%, 1250px, 110svh - 251px);
-  }
-}
-@media (orientation: portrait) {
-  :where(.event-experience) .grounds {
-    padding-inline: 3%;
-  }
-  :where(.event-experience) .grounds .scroll {
-    width: min(96%, 85svh);
-  }
-  :where(.event-experience) .mapLinks .directions {
-    padding: 6px 9px;
-    line-height: 1.35;
-    font-size: clamp(12px, 3.25vw, 14px);
-  }
-}
-@media (max-height: 700px) and (min-height: 501px) {
-  :where(.event-experience) .grounds {
-    padding-block: 76px 8px;
-  }
-  :where(.event-experience) .grounds .scroll {
-    width: min(94%, calc(140svh - 445px));
-    margin: 1.8svh 0 2.5svh;
-  }
-  :where(.event-experience) .grounds .heading {
-    margin: 0;
-  }
-  :where(.event-experience) .grounds .heading img {
-    width: min(84%, 42svh);
-  }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  :where(.event-experience) .grounds .mapLinks {
-    gap: 4px;
-  }
-  :where(.event-experience) .mapLinks .directions {
-    margin: 0;
-    min-height: 40px;
-    padding: 4px 8px;
   }
 }
 :where(.event-experience) #faq .stacks {
@@ -408,11 +267,11 @@
 :where(.event-experience)
   main
   section:not([data-near])
-  :is(.stacks, .dial, .masonry, .desk, .relic),
+  :is(.stacks, .dial, .masonry, .relic),
 :where(.event-experience)
   main
   section:not([data-near])
-  :is(.stacks, .dial, .desk, .relic)::before,
+  :is(.stacks, .dial, .relic)::before,
 :where(.event-experience) main section:not([data-near]) .stacks::after {
   background-image: none;
 }
@@ -447,9 +306,6 @@
   filter: none;
 }
 /* Never paint a scheduled milestone onto the decorative pending arc. */
-:where(.event-experience) .journey[data-pending="true"] .guide path + path {
-  display: none;
-}
 .event-experience:has(#menu[open]) header[data-register] .gold {
   visibility: hidden;
 }
@@ -509,6 +365,23 @@
   visibility: visible;
 }
 
+:where(.event-experience) #registration-notice {
+  width: min(90vw, 24rem);
+}
+:where(.event-experience) #registration-notice article {
+  padding: 1.25rem 1.4rem 1.7rem;
+}
+:where(.event-experience) #registration-notice form button {
+  width: 44px;
+  height: 44px;
+  margin: -0.65rem -0.5rem 0 auto;
+}
+:where(.event-experience) #registration-notice h3 {
+  font-size: clamp(1.4rem, 4vw, 1.65rem);
+  text-align: center;
+  text-transform: none;
+}
+
 :where(.event-experience) .registration-panel {
   text-align: center;
   background: radial-gradient(ellipse, #30203980, transparent 68%);
@@ -519,7 +392,13 @@
   font: 500 clamp(2.5rem, 6vw, 5rem) / 1.1 var(--serif);
 }
 :where(.event-experience) .registration-panel p {
+  max-width: 64ch;
   margin: 0.8rem auto 1.5rem;
+}
+:where(.event-experience) .registration-panel p a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 :where(.event-experience) .registration-actions {
   justify-content: center;

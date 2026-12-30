@@ -171,7 +171,7 @@ export function SubmissionPortal({ userId }: { userId: string }) {
   return (
     <main id="portal-content" className="portal-main" tabIndex={-1}>
       <div className="portal-heading">
-        <h1>Project submission</h1>
+        <h1>Idea submission</h1>
         {team && <p>{team.name}</p>}
       </div>
       {unavailable != null && (
@@ -196,7 +196,7 @@ export function SubmissionPortal({ userId }: { userId: string }) {
       {roster.data?.team === null && (
         <section className="portal-panel">
           <h2>Join a team first</h2>
-          <p>Every InnoFusion project is submitted by a team leader.</p>
+          <p>Your team leader submits the idea for your team.</p>
           <Link href="/team" className="portal-button primary portal-spaced">
             Open team dashboard
           </Link>

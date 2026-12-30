@@ -127,13 +127,6 @@
 :where(.event-experience) .bookFrames:not(:empty) + img {
   visibility: hidden;
 }
-:where(.event-experience) #grounds {
-  background: radial-gradient(
-    ellipse 56% 340px at 50% 340px,
-    #27184945,
-    transparent
-  );
-}
 :where(.event-experience) .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -144,8 +137,7 @@
   flex-direction: column;
   align-items: start;
 }
-:where(.event-experience) .track h3,
-:where(.event-experience) .journey h3 {
+:where(.event-experience) .track h3 {
   margin: 10px 0;
 }
 :where(.event-experience) .track > p {
@@ -166,84 +158,6 @@
   color: var(--gold);
   line-height: 1;
 }
-:where(.event-experience) .notice {
-  text-align: center;
-  margin: -20px 0 36px;
-  color: #aa9bb8;
-  font-size: 10px;
-}
-:where(.event-experience) .journey {
-  position: relative;
-  list-style: none;
-  padding: 0 5%;
-}
-:where(.event-experience) .guide {
-  position: absolute;
-  clip-path: inset(0 -12px calc(100% - var(--draw, 100%)));
-  left: 50%;
-  height: 100%;
-  width: 1px;
-  background: #39304e;
-}
-:where(.event-experience) .guide i {
-  display: block;
-  background: #ffd365;
-  box-shadow: 0 0 10px #ffe16f;
-}
-:where(.event-experience) .journey li {
-  display: flex;
-  justify-content: space-between;
-  min-height: clamp(222px, 21vw, 310px);
-  opacity: var(--shown, 1);
-  align-items: center;
-  position: relative;
-}
-:where(.event-experience) .journey li:nth-child(even) {
-  flex-direction: row-reverse;
-}
-:where(.event-experience) .journey li:before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border: 1px solid #847698;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--ink);
-  box-shadow:
-    0 0 0 6px var(--ink),
-    0 0 0 7px var(--line);
-}
-:where(.event-experience) .journey li[data-status="active"]:before,
-:where(.event-experience) .journey li[data-status="completed"]:before {
-  background: #ffe09b;
-  border-color: var(--gold);
-}
-:where(.event-experience) .journey li[data-status="active"]:before {
-  box-shadow: 0 0 22px 6px #ffc55991;
-}
-:where(.event-experience) .journey li > div {
-  width: 40%;
-  transform: translateY(calc((1 - var(--shown, 1)) * 12px));
-}
-:where(.event-experience) .number {
-  font: 400 clamp(55px, 6vw, 90px) / 1 var(--serif);
-  color: #b0a5c7;
-}
-:where(.event-experience) .journey strong {
-  font:
-    500 12px Inter,
-    sans-serif;
-  color: var(--gold);
-}
-:where(.event-experience) .journey img {
-  margin-right: 14%;
-  object-fit: contain;
-  width: 23%;
-  height: auto;
-}
 :where(.event-experience) .treasure {
   text-align: center;
   min-height: 410px;
@@ -262,144 +176,6 @@
   color: var(--gold);
   margin-top: 10px;
   font-size: clamp(22px, 1.8vw, 32px);
-}
-:where(.event-experience) .grounds {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10svh 7% 2svh;
-}
-:where(.event-experience) .grounds .heading {
-  margin: 0 0 1.8svh;
-}
-:where(.event-experience) .grounds .heading img {
-  width: min(61svh, 90%);
-}
-:where(.event-experience) .grounds .heading h2 {
-  margin: 1svh 0;
-}
-:where(.event-experience) .grounds .heading p:last-child {
-  font-size: 14px;
-}
-:where(.event-experience) .scroll {
-  width: min(96svh, 126svh - 360px, 94%, 1250px);
-  flex: none;
-  margin-bottom: 1.8svh;
-  position: relative;
-  aspect-ratio: 1564 / 1006;
-  filter: drop-shadow(0 14px 14px #0009);
-}
-:where(.event-experience) .paper {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 var(--edge, 0%) 0 var(--edge, 0%));
-  overflow: hidden;
-}
-:where(.event-experience) .paper img,
-:where(.event-experience) .paper .hit {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-/* The light follows the rolled edges, leaving the printed border intact. */
-:where(.event-experience) .paper::after {
-  content: "";
-  position: absolute;
-  inset: 0 var(--edge, 0%);
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    #40160473,
-    #ffdda84d 4%,
-    transparent 10% 90%,
-    #ffdda84d 96%,
-    #40160473
-  );
-  mix-blend-mode: multiply;
-}
-:where(.event-experience) .rod {
-  position: absolute;
-  pointer-events: none;
-  top: -2%;
-  height: 104%;
-  width: 3.6%;
-  border-radius: 12% / 1%;
-  background:
-    linear-gradient(
-      90deg,
-      #341402,
-      #91602d 9%,
-      #ffe6aa 29%,
-      #edbc75 44%,
-      #c68c41 75%,
-      #582708 98%
-    ),
-    url(/innofusion/experience/art/leather.webp) 15% center / auto 135%;
-  background-blend-mode: hard-light;
-  box-shadow: 0 3px 7px #19080799;
-}
-:where(.event-experience) .rod::before,
-:where(.event-experience) .rod::after {
-  content: "";
-  position: absolute;
-  left: -17%;
-  width: 134%;
-  height: 6%;
-  border-radius: 35% 35% 15% 15%;
-  background:
-    linear-gradient(
-      transparent 20%,
-      #371c0c 23%,
-      #ffe6a369 29%,
-      transparent 40% 68%,
-      #451b07 72%,
-      #fff3ad99 80%,
-      #401e09 97%
-    ),
-    linear-gradient(
-      90deg,
-      #431904,
-      #bb7c32 16%,
-      #ffebad 38%,
-      #ae651f 70%,
-      #391604 91%,
-      #c9923b
-    );
-  box-shadow: 0 1px 3px #321209aa;
-}
-:where(.event-experience) .rod::before {
-  top: -2%;
-}
-:where(.event-experience) .rod::after {
-  bottom: -2%;
-  transform: scaleY(-1);
-}
-:where(.event-experience) .rod0 {
-  left: calc(var(--edge, 0%) - 3.2%);
-}
-:where(.event-experience) .rod1 {
-  right: calc(var(--edge, 0%) - 3.2%);
-  transform: scaleX(-1);
-}
-:where(.event-experience) .mapLinks {
-  display: flex;
-  justify-content: center;
-  gap: clamp(8px, 2vw, 28px);
-}
-
-:where(.event-experience) .paper .hit {
-  display: none;
-  cursor: pointer;
-  outline-offset: -6px;
-}
-:where(.event-experience) [data-open="true"] .hit {
-  display: block;
-}
-:where(.event-experience) .grounds > small {
-  font-size: 12px;
 }
 :where(.event-experience) .knowledge {
   display: grid;
@@ -531,9 +307,6 @@
   :where(.event-experience) .hallContent {
     padding-right: 5%;
   }
-  :where(.event-experience) .journey {
-    padding: 0;
-  }
 }
 @media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
   :where(.event-experience) .hallContent {
@@ -570,33 +343,6 @@
     font-size: clamp(13px, 1.8svh, 17px);
     line-height: 1.6;
     margin-bottom: 15px;
-  }
-  :where(.event-experience) .grounds {
-    padding-inline: 4%;
-  }
-  :where(.event-experience) .scroll {
-    width: min(92%, 86svh, 116svh - 280px);
-    margin: 3svh 0;
-  }
-  :where(.event-experience) .mapLinks .directions {
-    font-size: clamp(11px, 3.1vw, 14px);
-    padding-inline: 2px;
-  }
-  :where(.event-experience) .journey .guide,
-  :where(.event-experience) .journey li:before {
-    left: 2%;
-  }
-  :where(.event-experience) .journey li,
-  :where(.event-experience) .journey li:nth-child(even) {
-    flex-direction: row;
-    padding-left: 10%;
-  }
-  :where(.event-experience) .journey li > div {
-    width: 67%;
-  }
-  :where(.event-experience) .journey img {
-    margin: 0;
-    width: 30%;
   }
   :where(.event-experience) .knowledge {
     display: block;
@@ -636,9 +382,6 @@
   :where(.event-experience) .columns {
     gap: 32px;
   }
-  :where(.event-experience) .journey h3 {
-    font-size: 20px;
-  }
 }
 @media (max-width: 600px) {
   :where(.event-experience) .hallContent {
@@ -656,12 +399,6 @@
   :where(.event-experience) .hall .heading img {
     width: 40svh;
   }
-  :where(.event-experience) .grounds .heading img {
-    width: min(52svh, 90%);
-  }
-  :where(.event-experience) .scroll {
-    width: min(84svh, 92%, 120svh - 295px);
-  }
 }
 @media (max-height: 500px), (prefers-reduced-motion: reduce) {
   :where(.event-experience) .scene {
@@ -672,15 +409,6 @@
     height: auto;
     min-height: 100svh;
     padding-block: 96px;
-  }
-  :where(.event-experience) .paper {
-    clip-path: none;
-  }
-  :where(.event-experience) .grounds .hit {
-    display: block;
-  }
-  :where(.event-experience) .scroll {
-    width: min(92%, 1250px);
   }
 }
 :where(.event-experience) #about {
@@ -718,16 +446,7 @@
     visibility: hidden;
   }
 }
-:where(.event-experience) .journey ol {
-  list-style: none;
-  /* Keep every marker on its guide segment if longer copy wraps. */
-  display: grid;
-  grid-auto-rows: 1fr;
-}
 :where(.event-experience) .hall {
-  overflow: clip;
-}
-:where(.event-experience) .grounds {
   overflow: clip;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -743,17 +462,6 @@
     top: 0;
   }
 }
-@media (max-height: 760px) and (min-aspect-ratio: 4 / 5) and (min-width: 741px) {
-  :where(.event-experience) .grounds {
-    padding-top: 13svh;
-  }
-  :where(.event-experience) .grounds .heading img {
-    width: 46svh;
-  }
-  :where(.event-experience) .scroll {
-    width: min(95svh, 93%, 126svh - 360px);
-  }
-}
 @media (max-height: 500px) and (orientation: landscape) {
   :where(.event-experience) .hallContent {
     display: flex;
@@ -764,78 +472,6 @@
   :where(.event-experience) .bookSpace {
     width: min(100%, 90svh);
     margin-bottom: 0;
-  }
-  :where(.event-experience) .grounds {
-    display: grid;
-    grid-template-columns: 42% 54%;
-    align-content: center;
-    justify-items: center;
-    column-gap: 4%;
-    padding: 60px 4% 12px;
-  }
-  :where(.event-experience) .grounds .heading {
-    align-self: end;
-  }
-  :where(.event-experience) .grounds .heading img {
-    width: min(54svh, 100%);
-  }
-  :where(.event-experience) .grounds .scroll {
-    grid-area: 1 / 2 / 4 / 3;
-    width: min(94%, 140svh - 116px);
-    margin: 0;
-  }
-  :where(.event-experience) .mapLinks {
-    flex-wrap: wrap;
-    gap: 0 10px;
-  }
-  :where(.event-experience) .mapLinks .directions {
-    font-size: 12px;
-    padding: 3px;
-  }
-  :where(.event-experience) .grounds > small {
-    align-self: start;
-    text-align: center;
-  }
-}
-@media (min-width: 741px) and (min-height: 761px) and (
-    aspect-ratio > 4 / 5
-  ) and (prefers-reduced-motion: no-preference) {
-  :where(.event-experience) .grounds {
-    padding-block: max(10svh, 3svh + 75px) 1svh;
-  }
-}
-@media (prefers-reduced-motion: reduce), (max-height: 500px) {
-  :where(.event-experience) .grounds {
-    --edge: 0%;
-  }
-}
-:where(.event-experience) .guide svg {
-  display: none;
-}
-@media (min-width: 741px) and (min-aspect-ratio: 4 / 5) {
-  :where(.event-experience) .guide {
-    width: 12%;
-    left: 44%;
-    background: none;
-  }
-  :where(.event-experience) .guide i {
-    visibility: hidden;
-  }
-  :where(.event-experience) .guide svg {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  :where(.event-experience) .guide path + path {
-    clip-path: inset(0 0 calc(100% - var(--progress, 0%)) 0) view-box;
-  }
-  :where(.event-experience) .journey li:before {
-    left: 45%;
-  }
-  :where(.event-experience) .journey li:nth-child(even):before {
-    left: 55%;
   }
 }
 

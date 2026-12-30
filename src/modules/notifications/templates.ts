@@ -65,9 +65,9 @@ export function renderEmail(
       path = "/workspace";
       break;
     case "registration-confirmation":
-      subject = "Your InnoFusion registration is confirmed";
+      subject = "Your InnoFusion portal account is ready";
       message =
-        "Your registration is complete. Sign in to create or join a team. Check the portal for submission updates.";
+        "Sign in to create or join a team, browse challenges, and submit your idea. Complete event registration separately through the registration page on the InnoFusion website.";
       path = "/team";
       break;
   }

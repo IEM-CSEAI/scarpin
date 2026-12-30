@@ -1,0 +1,86 @@
+.cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9998;
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.smoke {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  visibility: hidden;
+  pointer-events: none;
+  --smoke-light: #d7bcff;
+  --smoke-color: #9c79e8;
+  --smoke-edge: #6254b9;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  :global(.event-experience[data-wand-active]):not(
+    :has(dialog[open], [id="home"][data-loaded="false"])
+  ) {
+    cursor: none;
+
+    & :is(a, button, summary, label, [role="button"]) {
+      cursor: none;
+    }
+
+    & .cursor,
+    & .smoke {
+      visibility: visible;
+    }
+  }
+}
+
+.art {
+  position: absolute;
+  width: 78px;
+  height: 79px;
+  left: -12px;
+  top: -14px;
+  transform: scaleX(-1);
+  background:
+    url("/innofusion/atmosphere/wand-reference.webp") center / 100% 100%;
+  clip-path: polygon(
+    9% 89%,
+    14% 83%,
+    20% 80%,
+    24% 74%,
+    29% 71%,
+    29% 67%,
+    32% 64%,
+    35% 64%,
+    41% 58%,
+    49% 51%,
+    54% 45%,
+    60% 40%,
+    67% 34%,
+    73% 28%,
+    81% 18%,
+    86% 14%,
+    83% 21%,
+    76% 30%,
+    68% 38%,
+    62% 43%,
+    56% 49%,
+    51% 55%,
+    44% 61%,
+    38% 68%,
+    35% 71%,
+    34% 75%,
+    29% 78%,
+    25% 84%,
+    20% 88%,
+    15% 91%
+  );
+}
+
+.flare {
+  composes: flare from "./lightFlare.module.css";
+}

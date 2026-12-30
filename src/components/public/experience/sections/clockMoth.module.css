@@ -1,6 +1,6 @@
 .moth {
   position: absolute;
-  width: clamp(76px, 9vw, 115px);
+  width: min(65%, 115px);
   aspect-ratio: 8 / 5;
   left: 50%;
   top: 17%;
@@ -54,7 +54,6 @@
 }
 @media (max-width: 650px) {
   .moth {
-    width: min(19vw, 85px);
     top: 25%;
   }
 }

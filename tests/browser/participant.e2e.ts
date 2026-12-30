@@ -100,7 +100,44 @@ test("restoring the cached homepage dismisses an in-progress cinematic intro", a
   ).toBeVisible();
 });
 
-test("landing registration links reach the account forms and catalogue", async ({
+test("the loader reaches 100% before unlocking even when the movie stalls", async ({
+  page,
+}) => {
+  await page.route("**/rise.mp4", () => {
+    // Hold the response open so the intro has to use its image fallback.
+  });
+  await page.addInitScript(() => {
+    const observed = new Set<string>();
+    new MutationObserver(() => {
+      const home = document.getElementById("home");
+      const value = home?.querySelector("#loader span")?.textContent;
+      if (home?.dataset.loaded === "false" && value) observed.add(value);
+      if (home?.hasAttribute("data-settled") && observed.size > 0) {
+        home.dataset.observedProgress = [...observed].join(",");
+      }
+    }).observe(document, {
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-loaded", "data-settled"],
+      subtree: true,
+    });
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const hero = page.locator("#home");
+  await expect(hero).toHaveAttribute("data-observed-progress", /100%$/);
+  const progress =
+    (await hero.getAttribute("data-observed-progress"))
+      ?.split(",")
+      .map((value) => Number.parseInt(value, 10)) ?? [];
+  expect(progress.length).toBeGreaterThan(10);
+  expect(progress).toEqual(progress.toSorted((a, b) => a - b));
+  await expect(page.getByRole("button", { name: "Skip intro" })).toBeHidden();
+  await expect(
+    page.getByRole("link", { name: "InnoFusion 4.0 home" }),
+  ).toBeVisible();
+});
+
+test("event registration and on-site idea submission have separate entry points", async ({
   page,
 }) => {
   await page.route("**/rise.mp4", (route) => route.abort());
@@ -120,7 +157,73 @@ test("landing registration links reach the account forms and catalogue", async (
     name: "Registration",
     exact: true,
   });
-  await registration.getByRole("link", { name: "Create an account" }).click();
+  const menu = page.getByRole("button", { name: "Menu" });
+  const menuDialog = page.getByRole("dialog", { name: "Navigation" });
+  const headerOrMenu = async () => {
+    if (await menu.isVisible()) {
+      await menu.click();
+      return menuDialog;
+    }
+    return page.getByRole("banner");
+  };
+  const configuredUrl = process.env.EVENT_REGISTRATION_URL?.trim();
+  if (configuredUrl) {
+    const externalUrl = new URL(configuredUrl).href;
+    const register = registration.getByRole("link", { name: /^Register on / });
+    await expect(register).toHaveAttribute("href", externalUrl);
+    await expect(page.locator("header .event-account a.gold")).toHaveAttribute(
+      "href",
+      externalUrl,
+    );
+    await page.route(
+      (url) => url.href === externalUrl,
+      (route) =>
+        route.fulfill({ contentType: "text/html", body: "Event registration" }),
+    );
+    await page.goto("/#timeline");
+    const navigation = await headerOrMenu();
+    await navigation
+      .getByRole("link", { name: "Register", exact: true })
+      .click();
+    await expect(page).toHaveURL(externalUrl);
+    await page.goto("/#registration");
+  } else {
+    await expect(
+      registration.getByText(
+        "The external event registration link will be posted here.",
+      ),
+    ).toBeVisible();
+    const viewport = page.viewportSize();
+    await page.goto("/#timeline");
+    const navigation = await headerOrMenu();
+    const notice = page.getByRole("dialog", {
+      name: "Registrations will start soon",
+    });
+    await navigation
+      .getByRole("button", { name: "Register", exact: true })
+      .click();
+    await expect(notice).toBeVisible();
+    await expect(page).toHaveURL(/\/#timeline$/);
+    await notice.getByRole("button", { name: "Close" }).click();
+    await expect(notice).toBeHidden();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await menu.click();
+    await menuDialog
+      .getByRole("button", { name: "Register", exact: true })
+      .click();
+    await expect(menuDialog).toBeHidden();
+    await expect(notice).toBeVisible();
+    await expect(page).toHaveURL(/\/#timeline$/);
+    await page.keyboard.press("Escape");
+    await expect(notice).toBeHidden();
+    if (viewport) await page.setViewportSize(viewport);
+    await page.goto("/#registration");
+  }
+
+  await registration
+    .getByRole("link", { name: "Create a portal account" })
+    .click();
   await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-arrival-mounted",
@@ -140,6 +243,269 @@ test("landing registration links reach the account forms and catalogue", async (
   await expect(
     page.getByRole("heading", { name: "Find your challenge." }),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Submit your idea" }).click();
+  await expect(page).toHaveURL(/\/submission$/);
+  await expect(
+    page.getByRole("heading", { name: "Sign in to continue" }),
+  ).toBeVisible();
+});
+
+test("the landing chapters cover an ultrawide viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1080 });
+  await page.goto("/#timeline");
+
+  const dimensions = await page
+    .locator(".event-experience main > .chapter")
+    .evaluateAll((chapters) =>
+      chapters.map((chapter) => {
+        const { left, right } = chapter.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(dimensions).toHaveLength(5);
+  for (const chapter of dimensions)
+    expect(chapter).toEqual({ left: 0, right: width });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    width,
+  );
+});
+
+test("the timeline light traces the curve forward and back on both layouts", async ({
+  page,
+}) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/#timeline");
+    await page.addStyleTag({
+      content: "html { scroll-behavior: auto !important; }",
+    });
+    const route = page.locator("[data-timeline-route]");
+    const light = route.locator("[data-timeline-light]");
+    const firstTrace = route.locator("[data-timeline-trace]").first();
+    await expect
+      .poll(() => firstTrace.evaluate((path) => path.style.strokeDashoffset))
+      .not.toBe("");
+
+    const scrollToProgress = (progress: number) =>
+      route.evaluate((element, amount) => {
+        const { top, height } = element.getBoundingClientRect();
+        const start = window.scrollY + top - window.innerHeight * 0.75;
+        window.scrollTo({
+          top: start + (height + window.innerHeight * 0.27) * amount,
+          behavior: "instant",
+        });
+      }, progress);
+
+    const litMarkers = route.locator("[data-timeline-marker][data-lit]");
+    await expect(async () => {
+      await scrollToProgress(0.32);
+      await expect(litMarkers).toHaveCount(2, { timeout: 500 });
+    }).toPass();
+    await expect(light).toBeVisible();
+    await expect(light).toHaveCSS("border-radius", "50%");
+    await expect(firstTrace).toHaveCSS("stroke-dashoffset", "0px");
+    await expect(firstTrace).toHaveCSS("stroke", "rgb(128, 190, 255)");
+
+    await scrollToProgress(0.1015);
+    await expect(litMarkers).toHaveCount(1);
+    const smoke = route.locator("[data-timeline-smoke] [data-smoke-puff]");
+    await expect(smoke.first()).toHaveCSS("mask-image", /wand-smoke\.webp/);
+    await expect
+      .poll(() =>
+        light.evaluate((element) => {
+          const tip = element.getBoundingClientRect();
+          const marker = element.parentElement
+            ?.querySelector("[data-timeline-marker]")
+            ?.getBoundingClientRect();
+          if (!marker) return Infinity;
+          return Math.hypot(
+            tip.x + tip.width / 2 - marker.x - marker.width / 2,
+            tip.y + tip.height / 2 - marker.y - marker.height / 2,
+          );
+        }),
+      )
+      .toBeLessThan(5);
+
+    const firstPuff = await smoke.first().elementHandle();
+    await expect
+      .poll(() => firstPuff.evaluate((puff) => puff.isConnected))
+      .toBe(false);
+    await expect(smoke.first()).toBeVisible();
+    await scrollToProgress(1.15);
+    await expect(light).toBeHidden();
+    await expect(smoke).toHaveCount(0);
+  }
+});
+
+test("the wand tracks the pointer and gives way to modal controls", async ({
+  page,
+}) => {
+  await page.goto("/#tracks");
+  const wand = page.locator("[data-wand-cursor]");
+  const explore = page
+    .locator("#tracks")
+    .getByRole("button", { name: /^Explore / });
+  await explore.scrollIntoViewIfNeeded();
+  await expect(async () => {
+    await explore.hover();
+    await expect(wand).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(explore).toHaveCSS("cursor", "none");
+  await expect(wand.locator("span").last()).toHaveCSS("border-radius", "50%");
+  const smoke = page.locator("[data-wand-smoke] [data-smoke-puff]");
+  const { x, y } = await explore.evaluate((element) => {
+    const { x, y } = element.getBoundingClientRect();
+    return { x, y };
+  });
+  await page.mouse.move(Math.round(x), Math.round(y));
+  await expect
+    .poll(() =>
+      wand.evaluate((element) => {
+        const position = element.getBoundingClientRect();
+        return [position.x, position.y];
+      }),
+    )
+    .toEqual([Math.round(x), Math.round(y)]);
+  await expect(smoke.first()).toHaveCSS("mask-image", /wand-smoke\.webp/);
+  await expect(smoke).toHaveCount(0);
+
+  await explore.click();
+  await expect(page.locator("#discipline")).toBeVisible();
+  await expect(wand).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(wand).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(wand).toBeHidden();
+});
+
+test("the visible disciplines automatically rotate through all seven in order", async ({
+  page,
+}) => {
+  await page.goto("/#tracks");
+  await page.addStyleTag({
+    content: "html { scroll-behavior: auto !important; }",
+  });
+  const exhibit = page.locator("#tracks .exhibit");
+  await exhibit.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const heading = exhibit.locator(".trackInfo h3");
+  for (const name of [
+    "AIML",
+    "Cybersecurity",
+    "Blockchain",
+    "Robotics & IoT",
+    "Product and SaaS Innovation",
+    "Cloud, DevOps & DevEx",
+    "Open Innovation",
+    "AIML",
+  ]) {
+    await expect(heading).toHaveText(name, { timeout: 5000 });
+  }
+
+  await exhibit.getByRole("button", { name: "Explore AIML" }).click();
+  const details = page.getByRole("dialog", { name: "AIML" });
+  await expect(details).toBeVisible();
+  await page.waitForTimeout(2700);
+  await expect(details).toBeVisible();
+  await expect(heading).toHaveText("AIML");
+});
+
+test("the Grounds map unfurls and rolls shut around the UEM venue", async ({
+  page,
+}) => {
+  await page.goto("/#venue");
+  await page.addStyleTag({
+    content: "html { scroll-behavior: auto !important; }",
+  });
+  const grounds = page.getByRole("region", {
+    name: "The Enchanted Grounds of UEM",
+  });
+  const paper = grounds.locator("[data-grounds-paper]");
+  const seal = grounds.getByRole("button", {
+    name: "UEM Kolkata venue information",
+  });
+  const edge = () =>
+    grounds.evaluate((element) =>
+      element.style.getPropertyValue("--grounds-edge"),
+    );
+  await expect.poll(edge).toBe("0%");
+  await expect(seal).toBeVisible();
+
+  const scrollToProgress = (progress: number) =>
+    grounds.evaluate((element, amount) => {
+      const stage = element.querySelector<HTMLElement>("[data-grounds-stage]");
+      if (!stage) throw new Error("Grounds stage is missing");
+      const { top, height } = element.getBoundingClientRect();
+      window.scrollTo({
+        top: scrollY + top + (height - stage.offsetHeight) * amount,
+        behavior: "instant",
+      });
+    }, progress);
+
+  await scrollToProgress(0.02);
+  await expect.poll(edge).toBe("50%");
+  await expect(paper.locator("button")).toHaveAttribute("inert", "");
+  await scrollToProgress(0.19);
+  await expect
+    .poll(async () => Number.parseFloat(await edge()))
+    .toBeCloseTo(25, 0);
+  await expect(paper.locator("button")).toHaveAttribute("inert", "");
+  await scrollToProgress(0.435);
+  await expect.poll(edge).toBe("0%");
+  await expect(seal).not.toHaveAttribute("inert", "");
+  await expect(seal).toBeInViewport();
+
+  const map = paper.getByRole("img", { name: /Karigari Bhawan/ });
+  await expect(map).toHaveAttribute("src", /uem-new-town\.webp$/);
+  await expect
+    .poll(() => map.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  const bounds = await paper.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return {
+      x,
+      y,
+      width,
+      height,
+      center: document.documentElement.clientWidth / 2,
+    };
+  });
+  const headingBottom = await grounds
+    .getByRole("heading", { name: "The Enchanted Grounds of UEM" })
+    .evaluate((heading) => heading.getBoundingClientRect().bottom);
+  expect(bounds.x + bounds.width / 2).toBeCloseTo(bounds.center, 0);
+  expect(headingBottom).toBeLessThan(bounds.y);
+  await page.mouse.click(
+    bounds.x + bounds.width * 0.364,
+    bounds.y + bounds.height * 0.672,
+  );
+  const venue = page.getByRole("dialog", { name: "UEM Kolkata" });
+  await expect(venue).toBeVisible();
+  await expect(
+    venue.getByRole("link", { name: /Directions to UEM Kolkata/ }),
+  ).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\//);
+  await page.keyboard.press("Escape");
+  await expect(venue).toBeHidden();
+
+  await grounds.getByRole("link", { name: "View full map" }).click();
+  const atlas = page.getByRole("dialog", { name: "UEM New Town" });
+  await expect(atlas).toBeVisible();
+  await atlas.getByRole("button", { name: "Zoom in" }).click();
+  await expect(atlas.getByText("150%", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(atlas).toBeHidden();
+  await scrollToProgress(0.81);
+  await expect
+    .poll(async () => Number.parseFloat(await edge()))
+    .toBeCloseTo(25, 0);
+  await expect(paper.locator("button")).toHaveAttribute("inert", "");
+  await scrollToProgress(0.99);
+  await expect.poll(edge).toBe("50%");
+  await scrollToProgress(0.435);
+  await expect.poll(edge).toBe("0%");
+  await expect(seal).not.toHaveAttribute("inert", "");
 });
 
 test("mobile reduced-motion visitors can use the main landing interactions", async ({
@@ -157,21 +523,99 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   const navigation = page.getByRole("dialog", { name: "Navigation" });
   await navigation.getByRole("link", { name: "Tracks" }).click();
   await expect(navigation).toBeHidden();
-  const tracks = page.locator("#tracks");
+  const tracks = page.getByRole("region", {
+    name: "The Seven Magical Disciplines",
+  });
+  const choices = tracks.getByRole("group", { name: "Select discipline" });
+  await expect(choices.getByRole("button")).toHaveCount(7);
+  await tracks.getByRole("button", { name: "Previous discipline" }).click();
+  await expect(
+    tracks.getByRole("heading", { name: "Open Innovation" }),
+  ).toBeVisible();
+  await expect(tracks.getByText("07 / 07")).toBeVisible();
   await tracks.getByRole("button", { name: "Next discipline" }).click();
+  await expect(tracks.getByRole("heading", { name: "AIML" })).toBeVisible();
+  await choices.getByRole("button", { name: "02 Cybersecurity" }).click();
   await expect(
-    tracks.getByRole("heading", { name: "Blockchain & Web3" }),
+    tracks.getByRole("heading", { name: "Cybersecurity" }),
   ).toBeVisible();
-  await tracks
-    .getByRole("button", { name: "Explore Blockchain & Web3" })
-    .click();
+  await expect(tracks.getByText(/Obsidian Wolf/)).toBeVisible();
+  const wolf = tracks.locator('[data-familiar="wolf"]');
+  await expect(wolf).toBeVisible();
+  await expect(wolf.locator("span")).toHaveCSS(
+    "background-image",
+    /\/wolf\.webp/,
+  );
+  const ward = tracks.locator('.relic img[src$="/track6.webp"]');
+  await expect(ward).toBeVisible();
+  await expect
+    .poll(() => ward.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await tracks.getByRole("button", { name: "Explore Cybersecurity" }).click();
+  const wardDetails = page.getByRole("dialog", { name: "Cybersecurity" });
+  await expect(wardDetails).toBeVisible();
   await expect(
-    page.getByRole("dialog", { name: "Blockchain & Web3" }),
+    wardDetails.getByText("Secure Systems & Digital Trust"),
   ).toBeVisible();
+  await expect(wardDetails.getByText("Risk reduction")).toBeVisible();
   await page.keyboard.press("Escape");
+  await choices.getByRole("button", { name: "04 Robotics & IoT" }).click();
+  await expect(tracks.getByText(/Crystal Stag/)).toBeVisible();
+  await expect(tracks.locator('[data-familiar="stag"]')).toBeVisible();
+  await expect(wolf).toHaveCount(0);
+  const timeline = page.getByRole("region", { name: "The Enchanted Timeline" });
+  const milestones = timeline.getByRole("list", { name: "Event milestones" });
+  await expect(milestones.getByRole("listitem")).toHaveCount(5);
+  await expect(milestones.locator("[data-timeline-marker]")).toHaveCount(5);
+  await expect(milestones.locator("time")).toHaveText([
+    "31 December 2026",
+    "3 April 2027",
+    "15 May 2027",
+    "10 May 2027",
+    "27 June 2027",
+  ]);
+  await expect(
+    milestones.locator("[data-timeline-trace]").first(),
+  ).toBeVisible();
+  await expect(timeline.locator("[data-timeline-light]")).toBeHidden();
+  const shortlist = milestones.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Idea Submission Results" }),
+  });
+  await expect(shortlist.locator("time")).toHaveText("27 June 2027");
+  await expect(
+    shortlist.getByText(
+      "Teams selected for the final in-person hackathon are announced.",
+    ),
+  ).toBeVisible();
+  const hackathon = milestones.getByRole("listitem").filter({
+    has: page.getByRole("heading", {
+      name: "In-Person Hackathon",
+      exact: true,
+    }),
+  });
+  await expect(hackathon).toBeVisible();
+  await expect(hackathon.locator("time")).toHaveCount(0);
   const prize = page.getByRole("button", { name: /^First place/ });
   await prize.click();
   await expect(prize).toHaveAttribute("aria-expanded", "true");
+  const second = page.getByRole("button", { name: /^Second place/ });
+  const third = page.getByRole("button", { name: /^Third place/ });
+  await second.click();
+  await expect(second).toHaveAttribute("aria-expanded", "true");
+  await expect(second.locator('[data-familiar="wolf"]')).toBeVisible();
+  await third.click();
+  await expect(third).toHaveAttribute("aria-expanded", "true");
+  await expect(third.locator('[data-familiar="stag"]')).toBeVisible();
+  const grounds = page.getByRole("region", {
+    name: "The Enchanted Grounds of UEM",
+  });
+  await grounds
+    .getByRole("button", { name: "UEM Kolkata venue information" })
+    .click();
+  const venue = page.getByRole("dialog", { name: "UEM Kolkata" });
+  await expect(venue).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(venue).toBeHidden();
   const faq = page.getByRole("button", {
     name: "Is participation individual or team-based?",
   });
@@ -180,6 +624,13 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
     page.getByText(
       "Teams can have up to four members, including the team leader.",
     ),
+  ).toBeVisible();
+  const contacts = page.locator("#team");
+  await expect(
+    contacts.getByText("Srija Majumdar", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    contacts.getByText("Pritim Mondal", { exact: true }),
   ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,

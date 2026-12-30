@@ -1,6 +1,7 @@
 "use client";
 import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
+import type { EventRegistration } from "@/lib/event-registration";
 import { useArrivalStatus } from "../../arrival-navigation";
 import {
   Register,
@@ -27,7 +28,12 @@ const flock = [
 ];
 function Loader() {
   return (
-    <div id="loader" className={s.loader} role="status">
+    <div
+      id="loader"
+      className={s.loader}
+      role="status"
+      aria-label="Loading InnoFusion"
+    >
       {[-1, 1].map((side) => (
         <div key={side} data-cloud={side} className={s.fog} aria-hidden="true">
           <div />
@@ -92,19 +98,27 @@ function Loader() {
             cx="50"
             cy="50"
             r="42"
+            data-progress-ring
             pathLength="100"
             strokeWidth="2"
             transform="rotate(-90 50 50)"
             strokeDasharray="100"
+            strokeDashoffset="100"
           />
           <path d="m50 15 3 9-3 4-3-4zm0 70 3-9-3-4-3 4z" fill="currentColor" />
         </svg>
-        <span>0%</span>
+        <span data-progress aria-hidden="true">
+          0%
+        </span>
       </div>
     </div>
   );
 }
-export default function Hero() {
+export default function Hero({
+  registration,
+}: {
+  registration?: EventRegistration;
+}) {
   const root = useRef<HTMLElement>(null);
   const arrival = useArrivalStatus();
   useGSAP(
@@ -154,7 +168,7 @@ export default function Hero() {
             <i />
           </div>
         </div>
-        <div className={s.shade} />
+        <div className={s.shade} data-hero-shade />
         <SkyCourier />
         <div className={s.pass} data-pass aria-hidden="true" />
         <div className={s.crossing} data-interior aria-hidden="true" />
@@ -162,7 +176,7 @@ export default function Hero() {
           <Wordmark priority />
         </h1>
         <div className={s.dust} aria-hidden="true">
-          {Array.from({ length: 38 }, (_, i) => (
+          {Array.from({ length: 18 }, (_, i) => (
             <i
               key={i}
               style={{
@@ -173,7 +187,7 @@ export default function Hero() {
             />
           ))}
         </div>
-        <div className={s.invite}>
+        <div className={s.invite} data-hero-copy>
           <small>UEM Kolkata presents</small>
           <p>
             30-hour <strong>Software + Hardware Hackathon</strong>{" "}
@@ -182,12 +196,12 @@ export default function Hero() {
               into meaningful innovations.
             </span>
           </p>
-          <Register />
+          <Register registration={registration} />
           <a className="button" href="#about">
             Explore the event <b aria-hidden="true">→</b>
           </a>
         </div>
-        <div className={s.meta}>
+        <div className={s.meta} data-hero-copy>
           <span>{event.date}</span>
           <span>New Town, Kolkata</span>
         </div>

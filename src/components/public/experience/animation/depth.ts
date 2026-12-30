@@ -4,7 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // below the hero responds to pointer movement.
 export function mountDepth(root: HTMLElement) {
   const sections = root.querySelectorAll<HTMLElement>(
-    ".relic, .chest, .knowledge .reveal, .journey li, .chapter > .heading, .dial, .stacks, .masonry",
+    ".relic, .chest, .knowledge .reveal, .chapter > .heading, .dial, .stacks, .masonry",
   );
   for (const el of sections) {
     const update = ({ progress }: ScrollTrigger) =>

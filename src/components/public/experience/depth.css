@@ -13,8 +13,7 @@
 :where(.event-experience) .menu {
   border: 1px solid #e0c8a33b;
   border-radius: var(--nav-radius);
-  background: #09091dce;
-  backdrop-filter: blur(15px);
+  background: #101020ed;
   box-shadow:
     0 12px 30px #03041538,
     inset 0 1px #ffffff0a;
@@ -88,15 +87,6 @@
 :where(.event-experience) #hall article > p {
   max-width: 76ch;
 }
-:where(.event-experience) .grounds .scroll {
-  transform: perspective(1400px) rotateX(calc(20deg * (1 - var(--unroll, 1))))
-    translateZ(calc(-100px * (1 - var(--unroll, 1))));
-}
-@media (max-height: 500px) {
-  :where(.event-experience) .grounds .scroll {
-    transform: none;
-  }
-}
 :where(.event-experience) .directions {
   display: block;
   padding: 5px 10px;
@@ -107,17 +97,6 @@
 }
 :where(.event-experience) .directions:hover {
   border-color: currentColor;
-}
-:where(.event-experience) .grounds > small {
-  font-size: 10px;
-}
-@media (max-height: 700px) {
-  :where(.event-experience) .grounds .heading p:last-child {
-    font-size: 13px;
-  }
-  :where(.event-experience) .grounds > small {
-    font-size: 9px;
-  }
 }
 
 :where(.event-experience) main > .chapter {
@@ -165,20 +144,23 @@
   position: relative;
 }
 
-:where(.event-experience) .track[data-index="1"] {
+:where(.event-experience) .track[data-relic="1"] {
   --tint: 86 221 175;
 }
-:where(.event-experience) .track[data-index="5"] {
+:where(.event-experience) .track[data-relic="5"] {
   --tint: 245 153 72;
 }
-:where(.event-experience) .track[data-index="2"] {
+:where(.event-experience) .track[data-relic="2"] {
   --tint: 244 157 117;
 }
-:where(.event-experience) .track[data-index="3"] {
+:where(.event-experience) .track[data-relic="3"] {
   --tint: 130 186 255;
 }
-:where(.event-experience) .track[data-index="4"] {
+:where(.event-experience) .track[data-relic="4"] {
   --tint: 236 143 255;
+}
+:where(.event-experience) .track[data-relic="6"] {
+  --tint: 102 190 255;
 }
 :where(.event-experience) .exhibit {
   display: grid;
@@ -221,9 +203,6 @@
   :where(.event-experience) #tracks {
     padding-block: clamp(100px, 12svh, 155px) 7svh;
   }
-  :where(.event-experience) #tracks .heading img {
-    width: min(46vw, 66svh, 640px);
-  }
   :where(.event-experience) #tracks .heading h2 {
     margin-top: 12px;
   }
@@ -236,9 +215,6 @@
   font-size: clamp(26px, 2.6vw, 44px);
   margin: 12px 0 18px;
   text-wrap: balance;
-}
-:where(.event-experience) .trackInfo > div > div {
-  animation: show 0.4s ease-out;
 }
 :where(.event-experience) .trackInfo .explore {
   border-radius: var(--nav-radius);
@@ -274,9 +250,30 @@
   max-height: 155px;
   margin: auto;
 }
-:where(.event-experience) #discipline p:last-child {
-  font-size: 14px;
+:where(.event-experience) #tracks-title {
+  color: var(--white);
+  font: 500 clamp(2.2rem, 5vw, 4.45rem) / 1 var(--serif);
+  text-transform: uppercase;
+}
+:where(.event-experience) #tracks-title span {
+  display: block;
+  color: #f3d194;
+}
+:where(.event-experience) :is(.trackInfo, #discipline) .track-subtitle {
   color: var(--gold);
+  font-size: 0.9rem;
+  margin-block: 0 0.6rem;
+}
+:where(.event-experience) #discipline h4 {
+  margin-block: 1rem 0.5rem;
+  font-size: 1.15rem;
+}
+:where(.event-experience) .track-pillars {
+  margin-block: 0 1.25rem;
+  padding-inline-start: 1.2rem;
+}
+:where(.event-experience) .choices button > span {
+  flex-shrink: 0;
 }
 /* The same left-hand stage holds both the interactive relic and its poster. */
 :where(.event-experience) .model {
@@ -406,19 +403,6 @@
     transparent
   );
 }
-:where(.event-experience) .journey img {
-  transform: perspective(900px) translateY(calc(var(--travel-y, 0) * -45px))
-    rotateY(calc(var(--travel-y, 0) * 21deg));
-}
-:where(.event-experience) .journey .number {
-  color: #c6b8e1;
-}
-:where(.event-experience) .journey strong {
-  font-size: 14px;
-}
-:where(.event-experience) .guide path:first-child {
-  stroke: #907caa;
-}
 :where(.event-experience) #prizes {
   background:
     radial-gradient(ellipse 50% 45% at 50% 55%, #693e272e, transparent),
@@ -488,7 +472,6 @@
     rotateX(calc(var(--look-y, 0) * -10deg));
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(.event-experience) .grounds .scroll,
   :where(.event-experience) .bookSpace,
   :where(.event-experience) .relic img {
     transform: none;
@@ -505,9 +488,6 @@
   }
   :where(.event-experience) .chapter {
     padding-block: 90px;
-  }
-  :where(.event-experience) .journey li {
-    min-height: 208px;
   }
 }
 
@@ -870,152 +850,8 @@
     margin-bottom: 22px;
   }
 }
-/* The moving tracer is decorative. Only configured milestones receive a gold fill. */
-:where(.event-experience) .guide {
-  clip-path: none;
-  background:
-    linear-gradient(#716491, #716491) top / 100% var(--draw, 100%) no-repeat;
-  pointer-events: none;
-}
-:where(.event-experience) .guide path:first-child {
-  stroke-dasharray: 1;
-  stroke-dashoffset: var(--offset, 0);
-}
-:where(.event-experience) .guide b {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: #e2deff;
-  box-shadow: 0 0 10px 2px #9788cb;
-}
-:where(.event-experience) .guide b:nth-of-type(n + 2) {
-  width: 4px;
-  height: 4px;
-  opacity: 0.64;
-}
-:where(.event-experience) .guide b:nth-of-type(n + 3) {
-  opacity: 0.34;
-}
-@media (min-width: 741px) and (min-aspect-ratio: 4 / 5) {
-  :where(.event-experience) .guide {
-    background: none;
-  }
-}
-@media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
-  :where(.event-experience) .journey[data-pending="false"] .guide b {
-    left: 50%;
-    top: var(--draw);
-  }
-}
 :where(.event-experience) #timeline .heading {
   margin-bottom: 22px;
-}
-:where(.event-experience) .journey[data-pending="true"] {
-  padding: 0;
-  max-width: 970px;
-  margin: auto;
-}
-:where(.event-experience) .journey[data-pending="true"] .guide {
-  inset: 0;
-  width: 100%;
-  background: none;
-}
-:where(.event-experience) .journey[data-pending="true"] svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-:where(.event-experience) .journey[data-pending="true"] .guide i {
-  display: none;
-}
-:where(.event-experience) .observatory {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  min-height: clamp(230px, 24vw, 350px);
-  padding-top: 5%;
-}
-:where(.event-experience) .observatory::before,
-:where(.event-experience) .observatory::after {
-  content: "";
-  position: absolute;
-  inset: 16% 24% 5%;
-  border: 1px solid #e2bc7f30;
-  border-radius: 50%;
-  transform: rotate(-11deg);
-  pointer-events: none;
-}
-:where(.event-experience) .observatory::after {
-  transform: rotate(11deg);
-}
-:where(.event-experience) .timepiece {
-  margin: 0;
-  width: 28%;
-  animation: watch 10s ease-in-out alternate infinite;
-}
-:where(.event-experience) .timepiece:nth-child(2) {
-  order: 3;
-  animation: hourglass 12s ease-in-out infinite;
-}
-:where(.event-experience) .observatory .notice {
-  margin: 0;
-  font-size: 16px;
-  max-width: 34ch;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
-  font-weight: 400;
-}
-:where(.event-experience) .notice small {
-  margin-bottom: 12px;
-}
-@keyframes watch {
-  from {
-    rotate: -14deg;
-  }
-  to {
-    rotate: 18deg;
-  }
-}
-@keyframes hourglass {
-  0%,
-  40% {
-    rotate: 0deg;
-  }
-  50%,
-  90% {
-    rotate: 180deg;
-  }
-  100% {
-    rotate: 360deg;
-  }
-}
-@media (max-width: 650px) {
-  :where(.event-experience) .observatory {
-    align-items: start;
-    min-height: 285px;
-    padding-top: 7%;
-  }
-  :where(.event-experience) .timepiece {
-    width: 46%;
-    max-width: 162px;
-  }
-  :where(.event-experience) .observatory .notice {
-    position: absolute;
-    inset: auto 0 0;
-    margin: auto;
-    font-size: 14px;
-  }
-  :where(.event-experience) .observatory::before,
-  :where(.event-experience) .observatory::after {
-    bottom: 45%;
-  }
-  :where(.event-experience) .journey[data-pending="true"] .guide {
-    height: 55%;
-  }
 }
 :where(.event-experience) .vaultDust {
   mask-image: radial-gradient(ellipse, black, transparent 70%);
@@ -1066,101 +902,8 @@
   font-size: 11px;
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(.event-experience) .guide b {
-    display: none;
-  }
   :where(.event-experience) .treasure button:is(:hover, :focus-visible) .chest {
     translate: none;
-  }
-}
-:where(.event-experience) #venue {
-  position: absolute;
-  top: 85svh;
-  outline: none;
-}
-@media (prefers-reduced-motion: reduce), (max-height: 500px) {
-  :where(.event-experience) #venue {
-    top: 0;
-  }
-}
-:where(.event-experience) .paper .hit {
-  inset: 38% auto auto 26%;
-  width: 20%;
-  height: 33%;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 40%;
-}
-:where(.event-experience) .hit::after {
-  content: "";
-  position: absolute;
-  width: 15%;
-  aspect-ratio: 1;
-  top: 80%;
-  left: 44%;
-  border-radius: 50%;
-  border: 1px solid #ffd486;
-  box-shadow:
-    0 0 12px 3px #ffbe57,
-    inset 0 0 8px #ffe47a;
-  animation: beacon 2s infinite alternate;
-}
-@keyframes beacon {
-  to {
-    box-shadow:
-      0 0 18px 7px #f4aa48,
-      inset 0 0 7px #ffe47a;
-  }
-}
-:where(.event-experience) .campusLift,
-:where(.event-experience) .route {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-:where(.event-experience) .campusLift {
-  background: var(--campus-art, none) center / contain no-repeat;
-  clip-path: polygon(
-    28% 55%,
-    30% 46%,
-    32% 48%,
-    35% 39%,
-    38% 42%,
-    39% 38%,
-    41% 45%,
-    44% 42%,
-    45% 47%,
-    46% 55%,
-    41% 58%,
-    40% 54%
-  );
-  transition:
-    transform 0.35s,
-    filter 0.35s;
-}
-:where(.event-experience)
-  .paper:has(.hit:is(:hover, :focus-visible))
-  .campusLift {
-  transform: translateY(-1.1%);
-  filter: brightness(1.23);
-}
-:where(.event-experience) .route {
-  fill: #4e1a0f;
-  opacity: var(--print, 1);
-}
-:where(.event-experience) .route g {
-  animation: footfall 4s infinite both;
-}
-@keyframes footfall {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  18%,
-  65% {
-    opacity: 0.95;
   }
 }
 :where(.event-experience) #atlas {
@@ -1218,14 +961,6 @@
   }
   :where(.event-experience) #atlas h3 {
     font-size: 20px;
-  }
-  :where(.event-experience) .grounds .scroll {
-    width: 96%;
-  }
-  :where(.event-experience) .mapLinks .directions {
-    min-height: 40px;
-    display: flex;
-    align-items: center;
   }
 }
 :where(.event-experience) .knowledge .reveal {
@@ -1365,9 +1100,6 @@
 :where(.event-experience) [data-paused] *::after {
   animation-play-state: paused;
 }
-:where(.event-experience) #grounds[data-near] {
-  --campus-art: url(/innofusion/experience/art/uem-new-town.webp);
-}
 :where(.event-experience) footer[data-near] {
   --skyline: url(/innofusion/experience/hero/arrival/hd/183.jpg);
 }
@@ -1450,8 +1182,5 @@
 @media (prefers-reduced-motion: reduce) {
   :where(.event-experience) .button {
     translate: none;
-  }
-  :where(.event-experience) .route {
-    opacity: 1;
   }
 }

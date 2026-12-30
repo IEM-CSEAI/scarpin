@@ -1,15 +1,18 @@
 import { useLayoutEffect, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useLoader } from "@react-three/fiber";
 import {
   Object3D,
   type InstancedMesh,
   type Points,
+  SRGBColorSpace,
+  TextureLoader,
   Vector2,
   Vector3,
   Quaternion,
   type Group,
   type PointLight,
 } from "three";
+import { relicImage } from "../rendering/relicImage";
 
 const gold = "#d9a764";
 const pearl = "#fff1cc";
@@ -473,7 +476,37 @@ function Compass() {
   );
 }
 
-const models = [Sphere, Chain, Codex, Portal, Elixir, Compass];
+function WardShield() {
+  const face = useLoader(TextureLoader, relicImage(6));
+  useLayoutEffect(() => {
+    face.colorSpace = SRGBColorSpace;
+    face.needsUpdate = true;
+  }, [face]);
+
+  return (
+    <group>
+      <mesh rotation-x={Math.PI / 2} scale={[1, 1, 1.09]}>
+        <cylinderGeometry args={[0.95, 0.97, 0.16, 64]} />
+        <meshStandardMaterial
+          color="#332720"
+          metalness={0.7}
+          roughness={0.42}
+        />
+      </mesh>
+      <mesh position-z={0.09}>
+        <planeGeometry args={[4, (4 * 517) / 770]} />
+        <meshBasicMaterial
+          map={face}
+          alphaTest={0.15}
+          transparent
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+const models = [Sphere, Chain, Codex, Portal, Elixir, Compass, WardShield];
 export function Artefact({
   index,
   compact,

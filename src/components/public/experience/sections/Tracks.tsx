@@ -10,14 +10,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Title, Modal } from "@/components/public/experience/components/Common";
+import { Modal } from "@/components/public/experience/components/Common";
 import { quality } from "@/components/public/experience/rendering/quality";
 import { tracks } from "@/components/public/experience/content/copy";
 import { ArtifactClips, artifactClip } from "./ArtifactClips";
 
 import { Familiar, guardians } from "./Familiar";
+import { relicImage } from "../rendering/relicImage";
 
 const Stage = lazy(() => import("@/components/public/experience/three/Stage"));
+const rotationDelay = 2500;
+const wrap = (position: number) => (position + tracks.length) % tracks.length;
 class SafeStage extends Component<{ children: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -27,7 +30,8 @@ class SafeStage extends Component<{ children: ReactNode }> {
     return this.state.failed ? null : this.props.children;
   }
 }
-function Viewer({ index }: { index: number }) {
+function Viewer({ track }: { track: (typeof tracks)[number] }) {
+  const { relic, guardian } = track;
   const box = useRef<HTMLDivElement>(null);
   const [mounted, mount] = useState(false);
   const [active, play] = useState(false);
@@ -60,7 +64,7 @@ function Viewer({ index }: { index: number }) {
       reduced.removeEventListener("change", update);
     };
   }, []);
-  const src = `/innofusion/experience/art/track${index}.webp`;
+  const src = relicImage(relic);
   return (
     <div
       className="relic"
@@ -68,7 +72,7 @@ function Viewer({ index }: { index: number }) {
       aria-hidden="true"
       data-rendered={mounted && ready}
     >
-      <div key={`pulse-${index}`} className="pulse" />
+      <div key={`pulse-${relic}`} className="pulse" />
       <div className="orrery">
         <i />
         <i />
@@ -81,14 +85,14 @@ function Viewer({ index }: { index: number }) {
         alt=""
         style={{ clipPath: artifactClip(src) }}
       />
-      <Familiar key={index} kind={guardians[index].kind} placement="track" />
+      <Familiar key={guardian} kind={guardian} placement="track" />
       {mounted && (
         <div className="model">
           <SafeStage>
             <Suspense fallback={null}>
               <Stage
                 compact={compact}
-                index={index}
+                index={relic}
                 active={active}
                 ready={setReady}
               />
@@ -101,21 +105,74 @@ function Viewer({ index }: { index: number }) {
 }
 export function Tracks() {
   const [index, select] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const reducedMotion = useReducedMotion();
-  const [name, text, tip] = tracks[index];
+  const exhibit = useRef<HTMLDivElement>(null);
+  const track = tracks[index];
+  const { title, subtitle, description, brief, pillars, relic, guardian } =
+    track;
   const start = useRef<[number, number] | null>(null);
-  const move = (by: number) =>
-    select((i) => (i + by + tracks.length) % tracks.length);
-  const src = `/innofusion/experience/art/track${index}.webp`;
+  const move = (by: number) => select((position) => wrap(position + by));
+  const rotating = visible && !reading && !focused && !detailsOpen;
+  const src = relicImage(relic);
+
+  useEffect(() => {
+    const element = exhibit.current;
+    if (!element) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+    const update = () =>
+      setVisible(inView && !document.hidden && !reduced.matches);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.25;
+        update();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(element);
+    document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      reduced.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!rotating) return;
+    const next = wrap(index + 1);
+    const preview = new Image();
+    preview.src = relicImage(tracks[next].relic);
+    const timer = window.setTimeout(() => select(next), rotationDelay);
+    return () => window.clearTimeout(timer);
+  }, [index, rotating]);
+
   return (
-    <section className="chapter" id="tracks">
+    <section className="chapter" id="tracks" aria-labelledby="tracks-title">
       <div className="stacks" aria-hidden="true" />
       <ArtifactClips group="track" />
-      <Title
-        name="tracks"
-        intro="Explore project ideas and browse the published challenges."
-      />
-      <div className="exhibit">
+      <div className="heading">
+        <h2 id="tracks-title">
+          The Seven Magical <span>Disciplines</span>
+        </h2>
+        <p>Explore each discipline and browse the published challenges.</p>
+      </div>
+      <div
+        ref={exhibit}
+        className="exhibit"
+        onFocusCapture={(event) =>
+          setFocused(event.target.matches(":focus-visible"))
+        }
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setFocused(false);
+        }}
+      >
         <fieldset
           className="choices"
           aria-label="Select discipline"
@@ -130,12 +187,12 @@ export function Tracks() {
             e.preventDefault();
             const choices = [...e.currentTarget.querySelectorAll("button")];
             const pos = choices.indexOf(e.target as HTMLButtonElement);
-            const next = (pos + delta + choices.length) % choices.length;
+            const next = wrap(pos + delta);
             choices[next].focus();
             select(next);
           }}
         >
-          {tracks.map(([title], i) => (
+          {tracks.map(({ title }, i) => (
             <button
               type="button"
               key={title}
@@ -149,7 +206,7 @@ export function Tracks() {
         </fieldset>
         <div
           className="track"
-          data-index={index}
+          data-relic={relic}
           onTouchCancel={() => {
             start.current = null;
           }}
@@ -165,29 +222,37 @@ export function Tracks() {
             start.current = null;
           }}
         >
-          <Viewer index={index} />
+          <Viewer track={track} />
           <div className="cycle">
             <button
               type="button"
               onClick={() => move(-1)}
               aria-label="Previous discipline"
-              title={tracks[(index + 5) % 6][0]}
+              title={tracks[wrap(index - 1)].title}
             >
               ←
             </button>
-            <small>0{index + 1} / 06</small>
+            <small>
+              0{index + 1} / {String(tracks.length).padStart(2, "0")}
+            </small>
             <button
               type="button"
               onClick={() => move(1)}
               aria-label="Next discipline"
-              title={tracks[(index + 1) % 6][0]}
+              title={tracks[wrap(index + 1)].title}
             >
               →
             </button>
           </div>
         </div>
-        <div className="trackInfo">
-          <div aria-live="polite" aria-atomic="true">
+        <div
+          className="trackInfo"
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setReading(true);
+          }}
+          onPointerLeave={() => setReading(false)}
+        >
+          <div aria-live={rotating ? "off" : "polite"} aria-atomic="true">
             <motion.div
               key={index}
               initial={reducedMotion ? false : { opacity: 0, y: 8 }}
@@ -195,21 +260,24 @@ export function Tracks() {
               transition={{ duration: 0.24, ease: "easeOut" }}
             >
               <small>
-                Track 0{index + 1} · {guardians[index].name}
+                Track 0{index + 1} · {guardians[guardian].name}
               </small>
-              <h3>{name}</h3>
-              <p>{text}</p>
+              <h3>{title}</h3>
+              <p className="track-subtitle">{subtitle}</p>
+              <p>{description}</p>
             </motion.div>
           </div>
           <button
             type="button"
             className="explore"
-            aria-label={`Explore ${name}`}
-            onClick={() =>
-              document
-                .querySelector<HTMLDialogElement>("#discipline")
-                ?.showModal()
-            }
+            aria-label={`Explore ${title}`}
+            onClick={() => {
+              const dialog =
+                document.querySelector<HTMLDialogElement>("#discipline");
+              if (!dialog) return;
+              dialog.showModal();
+              setDetailsOpen(true);
+            }}
           >
             Explore discipline <span>↗</span>
           </button>
@@ -218,16 +286,25 @@ export function Tracks() {
       <Link className="button gold catalogue-entry" href="/domains">
         Browse challenges
       </Link>
-      <Modal title={name} id="discipline">
+      <Modal
+        title={title}
+        id="discipline"
+        onClose={() => setDetailsOpen(false)}
+      >
         <img
           loading="lazy"
           src={src}
           style={{ clipPath: artifactClip(src) }}
           alt=""
         />
-        <p>{text}</p>
-        <small>Consider as you build</small>
-        <p>{tip}</p>
+        <p className="track-subtitle">{subtitle}</p>
+        <p>{brief}</p>
+        <h4>What to focus on</h4>
+        <ul className="track-pillars">
+          {pillars.map((pillar) => (
+            <li key={pillar}>{pillar}</li>
+          ))}
+        </ul>
         <Link className="button gold" href="/domains">
           Browse challenges
         </Link>

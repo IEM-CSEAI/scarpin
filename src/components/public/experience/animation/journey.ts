@@ -3,7 +3,7 @@ import { range } from "../utilities/math";
 
 // Physical travel in desktop viewport hundredths. CSS scales the unit for
 // smaller screens. The sticky tracks and their navigation targets share it.
-export const reveal = 90;
+const reveal = 90;
 export const entranceSeconds = 3.45;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const hold = 34,
@@ -14,8 +14,8 @@ const arrival = 100,
   magic = 195,
   closing = 145,
   handoff = 100;
-export const descentStart = reveal + hold;
-export const heroLength = descentStart + descent + beyond;
+const descentStart = reveal + hold;
+const heroLength = descentStart + descent + beyond;
 const hallLength = arrival + opening + magic + closing + handoff;
 
 function track(length: number, anchor: number) {
@@ -36,7 +36,6 @@ export function heroScene(progress: number) {
   return {
     reveal: settle,
     compose: settle * settle * (3 - 2 * settle),
-    navigation: smooth(range(settle, 0.48, 0.81)),
     titlePosition: smooth(range(settle, 0, 0.55)),
     title: 1 - smooth(range(exit, 0, 0.22)),
     details: range(settle, 0.48, 1) * (1 - range(exit, 0.09, 0.32)),

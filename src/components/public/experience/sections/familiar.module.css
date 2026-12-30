@@ -265,3 +265,9 @@ button[aria-expanded="true"] .breath {
     opacity: 0.25;
   }
 }
+
+.vault:is([data-familiar="wolf"], [data-familiar="stag"]) {
+  width: 40%;
+  right: -2%;
+  bottom: 7%;
+}

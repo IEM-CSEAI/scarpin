@@ -40,6 +40,8 @@ const chests = [
   },
 ];
 
+const prizeGuardians = ["dragon", "wolf", "stag"] as const;
+
 export function PrizeChest({ index }: { index: number }) {
   const { hinge, seam, depth, width, metal, gem, base, side, top } =
     chests[index];
@@ -189,7 +191,7 @@ export function PrizeChest({ index }: { index: number }) {
           fill={paint("light")}
         />
       </svg>
-      {index === 0 && <Familiar kind="dragon" placement="vault" />}
+      <Familiar kind={prizeGuardians[index]} placement="vault" />
     </span>
   );
 }

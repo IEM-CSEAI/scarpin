@@ -24,6 +24,10 @@
 
   --frame-top: 23svh;
 }
+.hero[data-loaded="false"]:not([data-intro-reveal]) .stage,
+.hero[data-paused] .stage {
+  content-visibility: hidden;
+}
 .sky,
 .shade,
 .dust,
@@ -178,7 +182,6 @@
   transform: translate3d(-50%, calc(var(--approach, 0) * -1svh), 0);
   z-index: 10;
   opacity: calc(var(--intro) * var(--arrival, 0));
-  filter: blur(calc((1 - var(--intro)) * 9px));
 }
 .shade {
   z-index: 4;
@@ -325,7 +328,6 @@
 .loader {
   position: fixed;
   inset: 0;
-  width: 100vw;
   height: 100dvh;
   z-index: 9999;
   background:
@@ -333,6 +335,7 @@
     linear-gradient(#08091a38, #07071b85),
     url(/innofusion/experience/art/sky.webp) center / cover;
   overflow: hidden;
+  contain: layout paint;
 }
 
 .loader::before {
@@ -360,11 +363,6 @@
 }
 .seal svg {
   width: 100%;
-  filter: drop-shadow(0 0 5px #e7b56b66);
-}
-.seal circle:last-of-type {
-  stroke-dashoffset: calc(100 - var(--ready, 0));
-  transition: stroke-dashoffset 0.25s;
 }
 .seal span {
   font:
@@ -378,7 +376,6 @@
   height: 110%;
   top: -12%;
   left: -25%;
-  mask-image: radial-gradient(ellipse, #000 4%, transparent 70%);
 }
 .fog:nth-child(2) {
   left: 20%;
@@ -387,9 +384,7 @@
 .fog div {
   position: absolute;
   inset: 0 -15%;
-  background:
-    url(/innofusion/experience/art/mist.svg) center / cover,
-    radial-gradient(ellipse, #89749e, transparent 66%);
+  background: radial-gradient(ellipse, #88729e6b, transparent 64%);
   opacity: 0.84;
   animation: mist 9s ease-in-out alternate infinite;
 }
@@ -724,12 +719,6 @@
     width: min(100%, 205px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .stage h1 {
-    filter: none;
-  }
-}
-
 .poster {
   display: block;
 }
@@ -740,7 +729,6 @@
   left: 54%;
   transform: translateX(-54%);
   background: radial-gradient(circle at 56% 23%, #f2dfff29, transparent 21%);
-  mix-blend-mode: screen;
 }
 .hero[data-entering] .haze {
   visibility: hidden;
@@ -753,9 +741,7 @@
 }
 .haze::before {
   inset: 52% 1% 12%;
-  background: url(/innofusion/experience/art/mist.svg) center / cover;
-  opacity: 0.21;
-  mask-image: radial-gradient(ellipse, black, transparent 70%);
+  background: radial-gradient(ellipse, #c5addb3a, transparent 68%);
   animation: mist 19s ease-in-out infinite alternate;
 }
 .haze::after {
@@ -767,7 +753,6 @@
     transparent 6px 11px
   );
   mask-image: radial-gradient(ellipse, #000, transparent 66%);
-  animation: shimmer 5s ease-in-out infinite alternate;
 }
 .haze i {
   top: 38%;
@@ -781,16 +766,6 @@
   left: 57%;
   top: 41%;
   animation-delay: -3s;
-}
-@keyframes shimmer {
-  from {
-    transform: translate(-3%, 0) scaleX(0.87);
-    opacity: 0.16;
-  }
-  to {
-    transform: translate(3%, 3%) scaleX(1.11);
-    opacity: 0.62;
-  }
 }
 @keyframes glimmer {
   from {
@@ -889,16 +864,6 @@
 .sky {
   transform: translateY(calc(-1.5% * var(--descent, 0)));
 }
-.loader::after {
-  content: "";
-  position: absolute;
-  inset: 38% -20% 0;
-  background: url(/innofusion/experience/art/mist.svg) center / cover;
-  opacity: 0.32;
-  pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 60%, transparent);
-  animation: mist 16s ease-in-out alternate-reverse infinite;
-}
 .seal {
   z-index: 1;
 }
@@ -992,8 +957,7 @@
 
 :global([data-tier="low"]) .haze::before,
 :global([data-tier="low"]) .haze::after,
-:global([data-tier="low"]) .dust i,
-:global([data-tier="low"]) .loader::after {
+:global([data-tier="low"]) .dust i {
   animation: none;
 }
 @media (orientation: portrait) and (min-height: 681px) and (max-height: 780px) {
@@ -1008,4 +972,36 @@
   .invite p span {
     font-size: clamp(14px, 1.7svh, 17px);
   }
+}
+
+@media (max-width: 759px), (pointer: coarse) {
+  .loader .flight:nth-of-type(2n + 5),
+  .haze::after,
+  .haze i {
+    display: none;
+  }
+  .haze::before {
+    animation: none;
+  }
+}
+
+/* Keep the camera and text cues when the browser has less rendering headroom. */
+.hero[data-light-motion] :is(.haze, .dust, .composite),
+.hero[data-light-motion] .frame::before,
+.hero[data-light-motion] .shade::before,
+.hero[data-light-motion] .shade::after,
+.hero[data-light-motion] .stage h1::after {
+  display: none;
+}
+.hero[data-light-motion] .frame {
+  mask-image: none;
+}
+.hero[data-light-motion] .frame::after {
+  opacity: 1;
+}
+.hero[data-light-motion] .sky {
+  opacity: 0.65;
+}
+.hero[data-light-motion] [data-hero-courier] * {
+  animation-play-state: paused;
 }

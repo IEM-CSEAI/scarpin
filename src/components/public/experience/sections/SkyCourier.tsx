@@ -4,7 +4,7 @@ import s from "./skyCourier.module.css";
 // shoulder, separately from the quill's scroll-driven flight.
 export function SkyCourier() {
   return (
-    <div className={s.flight} aria-hidden="true">
+    <div className={s.flight} data-hero-courier aria-hidden="true">
       <svg
         aria-hidden="true"
         viewBox="0 0 264 164"

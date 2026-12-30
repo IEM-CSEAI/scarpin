@@ -80,8 +80,8 @@ export function CredentialsForm({ register }: { register: boolean }) {
         </h1>
         <p className="portal-account-intro">
           {register
-            ? "Register for InnoFusion to create or join a team."
-            : "Use your InnoFusion account to open the portal."}
+            ? "After registering for the event, create a portal account to set up your team and submit your idea."
+            : "Use your InnoFusion portal account to sign in."}
         </p>
         {fragment && (
           <p className="portal-notice">
@@ -158,7 +158,9 @@ export function CredentialsForm({ register }: { register: boolean }) {
           </button>
         </form>
         <p className="portal-account-switch">
-          {register ? "Already have an account?" : "New to InnoFusion?"}{" "}
+          {register
+            ? "Already have a portal account?"
+            : "Need a portal account?"}{" "}
           <Link
             className="portal-link"
             href={(register ? "/sign-in" : "/sign-up") + fragment}

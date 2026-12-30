@@ -1,35 +1,103 @@
 export const tracks = [
-  [
-    "AI & ML",
-    "Build a model that finds patterns in data, makes predictions or automates a task.",
-    "How will you compare the model’s results with a simpler approach?",
-  ],
-  [
-    "Blockchain & Web3",
-    "Create a shared record or application that people can verify independently.",
-    "Who needs to verify each change, and what data should stay private?",
-  ],
-  [
-    "Web & App Development",
-    "Design a web or mobile experience that makes an everyday task easier.",
-    "Can a first-time visitor complete the main task on a small screen?",
-  ],
-  [
-    "AR & VR",
-    "Use spatial interaction to let someone explore, learn or practise in a simulated environment.",
-    "What can someone understand in three dimensions that is hard to see on a flat screen?",
-  ],
-  [
-    "Med Tech",
-    "Build tools that improve communication, access or coordination in healthcare.",
-    "Whose work will your prototype simplify, and how will you demonstrate it using fictional data?",
-  ],
-  [
-    "Open Innovation",
-    "Choose a problem across disciplines and try an unexpected combination of technologies.",
-    "What is the smallest working demonstration that would test your idea?",
-  ],
-];
+  {
+    title: "AIML",
+    subtitle: "Predictive Systems & Neural Enchantments",
+    description:
+      "Develop AI/ML solutions for automation, insights, and smarter decision-making processes.",
+    brief:
+      "Design models, agents, and intelligent workflows that turn raw multimodal data into reliable real-world decisions across campuses, industry, or everyday life.",
+    pillars: [
+      "Model accuracy & latency",
+      "Real-world usability",
+      "Explainability & safety",
+    ],
+    relic: 0,
+    guardian: "owl",
+  },
+  {
+    title: "Cybersecurity",
+    subtitle: "Secure Systems & Digital Trust",
+    description:
+      "Build defensive tools that protect people, applications, and data.",
+    brief:
+      "Help teams detect suspicious activity, reduce exposure, or verify that access policies are enforced.",
+    pillars: ["Risk reduction", "Clarity for operators", "Privacy by design"],
+    relic: 6,
+    guardian: "wolf",
+  },
+  {
+    title: "Blockchain",
+    subtitle: "Decentralized Trust & Ledger Protocols",
+    description:
+      "Create decentralized applications promoting security, transparency, and user empowerment.",
+    brief:
+      "Engineer verifiable smart contracts and tamper-evident protocols where users retain full custody of their identity, credentials, and digital assets.",
+    pillars: [
+      "Contract security & gas craft",
+      "Frictionless wallet UX",
+      "Verifiable transparency",
+    ],
+    relic: 1,
+    guardian: "dragon",
+  },
+  {
+    title: "Robotics & IoT",
+    subtitle: "Connected Devices & Intelligent Machines",
+    description:
+      "Build robots and connected devices that can sense and respond to their surroundings.",
+    brief:
+      "Prototype a physical system with actionable telemetry and safe behavior when a sensor or network link fails.",
+    pillars: [
+      "Hardware reliability",
+      "Useful automation",
+      "Quality of the live demo",
+    ],
+    relic: 3,
+    guardian: "stag",
+  },
+  {
+    title: "Product and SaaS Innovation",
+    subtitle: "Software Products & Services",
+    description:
+      "Turn a well-defined user problem into a usable product or SaaS prototype.",
+    brief:
+      "Validate a workflow, then build a product that helps users complete it with less effort and makes the outcome measurable.",
+    pillars: [
+      "Evidence of user need",
+      "Usability",
+      "Product and delivery quality",
+    ],
+    relic: 2,
+    guardian: "fox",
+  },
+  {
+    title: "Cloud, DevOps & DevEx",
+    subtitle: "Cloud Delivery & Developer Experience",
+    description:
+      "Make software easier to build, release, and operate in the cloud.",
+    brief:
+      "Create deployable infrastructure, improve delivery workflows, or remove friction from the day-to-day work of developers.",
+    pillars: ["Reliability", "Repeatability", "Developer experience"],
+    relic: 4,
+    guardian: "alchemist",
+  },
+  {
+    title: "Open Innovation",
+    subtitle: "Cross-Disciplinary Software & Hardware",
+    description:
+      "Create collaborative solutions addressing diverse challenges across various industries.",
+    brief:
+      "Unite embedded hardware, robotics, sustainability tools, and software ingenuity to tackle unconventional problems beyond rigid category boundaries.",
+    pillars: [
+      "Original problem framing",
+      "Hardware/software craft",
+      "Measurable community value",
+    ],
+    relic: 5,
+    guardian: "phoenix",
+  },
+] as const;
+
 export const questions = [
   [
     "Who can participate in InnoFusion 4.0?",
@@ -37,7 +105,7 @@ export const questions = [
   ],
   [
     "How do I register for the event?",
-    "Create an account in the Registration section. Once signed in, you can create a team or join with an invitation.",
+    "Use Register to complete event registration on the partner platform. Then return here to browse challenges and use your portal account to form a team and submit your idea.",
   ],
   [
     "Is participation individual or team-based?",
@@ -45,7 +113,7 @@ export const questions = [
   ],
   [
     "What are the available tracks?",
-    "Published domains and official problem statements are listed in the challenge catalogue.",
+    `${tracks.map((track) => track.title).join(" · ")}. Browse the challenge catalogue for published problem statements.`,
   ],
   [
     "Is there a registration fee?",

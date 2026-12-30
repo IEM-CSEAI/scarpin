@@ -10,7 +10,8 @@ export function quality() {
     light ||
     (device.deviceMemory ?? 8) <= 4 ||
     (device.hardwareConcurrency || 8) <= 4;
-  const compact = limited || innerWidth < 760;
+  const compact =
+    limited || innerWidth < 760 || matchMedia("(pointer: coarse)").matches;
   const tier =
     light ||
     (device.deviceMemory ?? 8) <= 2 ||

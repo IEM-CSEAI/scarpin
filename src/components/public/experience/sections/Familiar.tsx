@@ -3,21 +3,42 @@ import s from "./familiar.module.css";
 
 // The SVG uses the same coordinate space as each transparent portrait. The
 // eyelids, light sources and trails can move without distorting the artwork.
-export const guardians = [
-  { kind: "owl", name: "Astral Owl", gem: [140, 82], light: "#ce9fff" },
-  { kind: "dragon", name: "Vault Dragon", gem: [110, 328], light: "#6affe7" },
-  { kind: "fox", name: "Quill Fox", gem: [171, 204], light: "#83acff" },
-  { kind: "stag", name: "Crystal Stag", gem: [109, 381], light: "#a6ecff" },
-  {
-    kind: "alchemist",
+export const guardians = {
+  owl: { name: "Astral Owl", gem: [140, 82], light: "#ce9fff", height: 462 },
+  dragon: {
+    name: "Vault Dragon",
+    gem: [110, 328],
+    light: "#6affe7",
+    height: 462,
+  },
+  fox: { name: "Quill Fox", gem: [171, 204], light: "#83acff", height: 462 },
+  stag: {
+    name: "Crystal Stag",
+    gem: [109, 381],
+    light: "#a6ecff",
+    height: 546,
+  },
+  alchemist: {
     name: "Orchid Alchemist",
     gem: [114, 289],
     light: "#ff8fca",
+    height: 546,
   },
-  { kind: "phoenix", name: "Dawn Phoenix", gem: [183, 282], light: "#ff9e4c" },
-] as const;
+  phoenix: {
+    name: "Dawn Phoenix",
+    gem: [183, 282],
+    light: "#ff9e4c",
+    height: 546,
+  },
+  wolf: {
+    name: "Obsidian Wolf",
+    gem: [128, 250],
+    light: "#73c8ff",
+    height: 546,
+  },
+} as const;
 
-type Species = (typeof guardians)[number]["kind"];
+type Species = keyof typeof guardians;
 const lids: Record<Species, string> = {
   owl: "M113 99 Q125 98 131 113 Q122 126 113 99 M164 99 Q181 88 204 97 Q189 130 164 111Z",
   dragon: "M74 130Q84 119 100 119Q90 143 74 130Z",
@@ -26,6 +47,7 @@ const lids: Record<Species, string> = {
   alchemist:
     "M161 191Q167 176 175 195Q169 211 161 191M190 192Q204 177 213 191Q203 210 190 192Z",
   phoenix: "M75 208Q85 199 96 205Q83 215 75 208Z",
+  wolf: "M138 79Q145 73 153 76Q149 84 138 82Z",
 };
 
 function Magic({ kind }: { kind: Species }) {
@@ -124,6 +146,8 @@ function Magic({ kind }: { kind: Species }) {
           ))}
         </g>
       );
+    case "wolf":
+      return null;
   }
 }
 
@@ -137,8 +161,8 @@ export function Familiar({
   const {
     gem: [x, y],
     light,
-  } = guardians.find((g) => g.kind === kind)!;
-  const height = ["owl", "dragon", "fox"].includes(kind) ? 462 : 546;
+    height,
+  } = guardians[kind];
   return (
     <span
       className={`${s.familiar} ${s[placement]}`}

@@ -15,26 +15,30 @@ import {
 } from "@/components/public/experience/sections/Chapters";
 import Hero from "@/components/public/experience/sections/Hero";
 import { Tracks } from "@/components/public/experience/sections/Tracks";
+import { WandCursor } from "@/components/public/experience/components/WandCursor";
+import { getEventRegistration } from "@/lib/event-registration";
 import "@/components/public/experience/base.css";
 import "@/components/public/experience/chapters.css";
 import "@/components/public/experience/depth.css";
 import "@/components/public/experience/rooms.css";
 
 export default function HomePage() {
+  const registration = getEventRegistration();
   return (
     <div className="event-experience">
-      <Navigation />
+      <Navigation registration={registration} />
       <main>
-        <Hero />
+        <Hero registration={registration} />
         <Hall />
         <Tracks />
         <Timeline />
         <Rewards />
         <Grounds />
         <FAQ />
-        <Registration />
+        <Registration registration={registration} />
       </main>
       <Archives />
+      <WandCursor />
       <Motion />
     </div>
   );

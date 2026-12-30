@@ -10,12 +10,14 @@ import { ClockMoth } from "./ClockMoth";
 import { ArtifactClips, artifactClip } from "./ArtifactClips";
 import { Modal, Title } from "@/components/public/experience/components/Common";
 
-import { event } from "@/components/public/experience/config/event";
+import { chapters, event } from "@/components/public/experience/config/event";
 import {
   milestones,
-  activeId,
-  activeIndex,
+  timelineCurve,
 } from "@/components/public/experience/config/timeline";
+import timeline from "./timeline.module.css";
+import grounds from "./grounds.module.css";
+
 export function Hall() {
   return (
     <section id="hall" style={hallTrack} className="scene">
@@ -107,113 +109,98 @@ export function Hall() {
     </section>
   );
 }
+const curve = timelineCurve(60, 100);
+const milestoneDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export function Timeline() {
-  const pending = milestones.length === 0;
-  const path = pending
-    ? "M2 60 C26 2 74 2 98 60"
-    : "M50 0 " +
-      milestones
-        .map((_, i) => (i % 2 ? "c50 38 50 62 0 100" : "c-50 38 -50 62 0 100"))
-        .join(" ");
-  const current = activeIndex(milestones, activeId);
   return (
-    <section className="chapter" id="timeline">
+    <section className="chapter" id="timeline" aria-label={chapters.timeline}>
       <div className="dial" aria-hidden="true" />
       <ArtifactClips group="time" />
       <Title name="timeline" label="03 / The journey begins" />
-      <div className="journey" data-pending={pending}>
-        {pending && (
-          <div className="observatory">
-            {[0, 1].map((i) => (
-              <div key={i} className="timepiece" aria-hidden="true">
-                <img
-                  loading="lazy"
-                  alt=""
-                  width="230"
-                  height="230"
-                  src={`/innofusion/experience/art/time${i}.webp`}
-                  style={{
-                    clipPath: artifactClip(
-                      `/innofusion/experience/art/time${i}.webp`,
-                    ),
-                  }}
-                />
-              </div>
-            ))}
-            <ClockMoth />
-            <div className="notice">
-              <small>Official schedule pending</small>
-              <p>Event dates and milestones will appear here once confirmed.</p>
-            </div>
-          </div>
-        )}
-        <div className="guide" aria-hidden="true">
-          <i />
-          <svg
-            aria-hidden="true"
-            viewBox={`0 0 100 ${Math.max(milestones.length, 1) * 100}`}
-            preserveAspectRatio="none"
-            fill="none"
-          >
-            <path
-              d={path}
-              pathLength="1"
-              stroke="#9a8bb9"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d={path}
-              stroke="#ffd365"
-              vectorEffect="non-scaling-stroke"
-              strokeWidth="1.6"
-            />
-          </svg>
-          {[0, 1, 2, 3].map((i) => (
-            <b key={i} />
-          ))}
-        </div>
-        {!pending && (
-          <ol>
-            {milestones.map(({ id, name, date, description, icon }, i) => (
-              <li
-                key={id}
-                data-status={
-                  i === current
-                    ? "active"
-                    : i < current
-                      ? "completed"
-                      : "upcoming"
-                }
-              >
-                <div>
-                  <span className="number">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <small>
-                    {i === current
-                      ? "Active"
-                      : i < current
-                        ? "Completed"
-                        : "Upcoming"}
-                  </small>
-                  <h3>{name}</h3>
-                  <strong>{date ?? "To Be Announced"}</strong>
-                  <p>{description}</p>
-                </div>
-                {icon && (
-                  <img
-                    loading="lazy"
-                    alt=""
-                    width="230"
-                    height="230"
-                    src={icon}
-                    style={{ clipPath: artifactClip(icon) }}
+      <div className={timeline.route} data-timeline-route>
+        <ol className={timeline.steps} aria-label="Event milestones">
+          {milestones.map((milestone, index) => {
+            const art = milestone.art
+              ? `/innofusion/experience/art/${milestone.art}`
+              : null;
+            const { dates } = milestone;
+            return (
+              <li key={milestone.id} className={timeline.step}>
+                <svg
+                  className={timeline.thread}
+                  viewBox="0 0 60 100"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d={curve} vectorEffect="non-scaling-stroke" />
+                  <path
+                    d={curve}
+                    className={timeline.trace}
+                    data-timeline-trace
+                    pathLength="1"
+                    vectorEffect="non-scaling-stroke"
                   />
+                </svg>
+                <span
+                  className={timeline.marker}
+                  data-timeline-marker
+                  aria-hidden="true"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className={timeline.copy}>
+                  <h3>{milestone.name}</h3>
+                  {dates && (
+                    <p className={timeline.date}>
+                      <time dateTime={dates.start}>
+                        {milestoneDate.format(new Date(dates.start))}
+                      </time>
+                      {dates.end && (
+                        <>
+                          {" – "}
+                          <time dateTime={dates.end}>
+                            {milestoneDate.format(new Date(dates.end))}
+                          </time>
+                        </>
+                      )}
+                    </p>
+                  )}
+                  <p>{milestone.description}</p>
+                </div>
+                {art && (
+                  <div className={timeline.art} aria-hidden="true">
+                    <img
+                      src={art}
+                      alt=""
+                      loading="lazy"
+                      width={230}
+                      height={230}
+                      style={{ clipPath: artifactClip(art) }}
+                    />
+                    {milestone.id === "hackathon" && <ClockMoth />}
+                  </div>
                 )}
               </li>
-            ))}
-          </ol>
-        )}
+            );
+          })}
+        </ol>
+        <span
+          className={timeline.smoke}
+          data-timeline-smoke
+          aria-hidden="true"
+        />
+        <span
+          className={timeline.light}
+          data-timeline-light
+          aria-hidden="true"
+        />
       </div>
     </section>
   );
@@ -288,6 +275,7 @@ export function Rewards() {
   );
 }
 const campusMap = "/innofusion/experience/art/uem-new-town.webp";
+const mapRoller = "/innofusion/figma/grounds-roller.png";
 
 export function Grounds() {
   const [zoom, setZoom] = useState(1);
@@ -296,17 +284,22 @@ export function Grounds() {
     document.querySelector<HTMLDialogElement>("#atlas")?.showModal();
   }
   return (
-    <section className="scene" id="grounds">
-      <span id="venue" tabIndex={-1} />
-      <div className="pin grounds">
-        <Title
-          name="map"
-          label="05 / Find your way"
-          intro="University of Engineering and Management, New Town, Kolkata"
-        />
-        <div className="desk" aria-hidden="true" />
-        <div className="scroll">
-          <div className="paper">
+    <section
+      className={grounds.scene}
+      id="grounds"
+      aria-labelledby="grounds-title"
+    >
+      <span className={grounds.anchor} id="venue" tabIndex={-1} />
+      <div className={grounds.stage} data-grounds-stage>
+        <div className={grounds.heading}>
+          <p className="kicker">05 / Find your way</p>
+          <h2 id="grounds-title">
+            The Enchanted <span>Grounds of UEM</span>
+          </h2>
+          <p>University of Engineering and Management, New Town, Kolkata</p>
+        </div>
+        <div className={grounds.rig}>
+          <div className={grounds.paper} data-grounds-paper>
             <img
               loading="lazy"
               src={campusMap}
@@ -314,7 +307,11 @@ export function Grounds() {
               height="1006"
               alt="Illustrated map of New Town, Kolkata, with UEM marked by a red seal south of New Town Road, near Karigari Bhawan."
             />
-            <svg viewBox="0 0 782 503" className="route" aria-hidden="true">
+            <svg
+              viewBox="0 0 782 503"
+              className={grounds.route}
+              aria-hidden="true"
+            >
               <path
                 d="M152 98L365 219"
                 stroke="#6b2717"
@@ -339,12 +336,14 @@ export function Grounds() {
                 </g>
               ))}
             </svg>
-            <div className="campusLift" aria-hidden="true" />
+            <span className={grounds.edgeShade} aria-hidden="true" />
             <button
               type="button"
-              className="hit"
+              className={grounds.seal}
               aria-label="UEM Kolkata venue information"
               aria-haspopup="dialog"
+              aria-controls="campus"
+              data-grounds-action
               onClick={() =>
                 document
                   .querySelector<HTMLDialogElement>("#campus")
@@ -352,35 +351,63 @@ export function Grounds() {
               }
             />
           </div>
-          <span className="rod rod0" aria-hidden="true" />
-          <span className="rod rod1" aria-hidden="true" />
+          <span className={grounds.seam} aria-hidden="true" />
+          <img
+            className={grounds.leftRoller}
+            src={mapRoller}
+            width={768}
+            height={1376}
+            loading="lazy"
+            alt=""
+          />
+          <img
+            className={grounds.rightRoller}
+            src={mapRoller}
+            width={768}
+            height={1376}
+            loading="lazy"
+            alt=""
+          />
         </div>
-        <div className="mapLinks">
-          <a
-            className="directions"
-            href={campusMap}
-            aria-haspopup="dialog"
-            onClick={(e) => {
-              if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-                e.preventDefault();
-                showMap();
-              }
-            }}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View full map
-          </a>
-          <a
-            className="directions"
-            href={event.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Directions to UEM Kolkata ↗
-          </a>
+        <div className={grounds.reveal}>
+          <p className={`kicker ${grounds.prompt}`} aria-hidden="true">
+            Scroll to unfurl the map
+          </p>
+          <p className={`kicker ${grounds.await}`} aria-hidden="true">
+            A little further. The grounds await.
+          </p>
+          <div className={grounds.destination} data-grounds-action>
+            <p className="kicker">The destination</p>
+            <h3>UEM Kolkata</h3>
+            <div className={grounds.links}>
+              <a
+                className="button"
+                href={campusMap}
+                aria-haspopup="dialog"
+                aria-controls="atlas"
+                onClick={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    showMap();
+                  }
+                }}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View full map
+              </a>
+              <a
+                className="button"
+                href={event.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Directions to UEM Kolkata ↗
+              </a>
+            </div>
+            <small>Illustrative map · Not to scale</small>
+          </div>
         </div>
-        <small>Illustrative map · Not to scale</small>
       </div>
       <Modal id="campus" title="UEM Kolkata">
         <p>University of Engineering and Management, New Town, Kolkata</p>

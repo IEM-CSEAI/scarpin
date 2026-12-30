@@ -239,7 +239,6 @@
 }
 :where(.event-experience) small,
 :where(.event-experience) .kicker,
-:where(.event-experience) .notice,
 :where(.event-experience) .explore,
 :where(.event-experience) .treasure button > span:last-child {
   display: block;
@@ -255,6 +254,10 @@
   max-width: 1580px;
   margin: auto;
   position: relative;
+}
+:where(.event-experience) main > .chapter {
+  max-width: none;
+  padding-inline: max(6%, calc((100% - 87rem) / 2));
 }
 :where(.event-experience) .chapter + .chapter:before {
   content: "✧";
@@ -330,7 +333,6 @@
     font-size: 14px;
   }
   :where(.event-experience) small,
-  :where(.event-experience) .notice,
   :where(.event-experience) .kicker {
     font-size: 10px;
   }
@@ -364,8 +366,7 @@
 :where(.event-experience) header nav a,
 :where(.event-experience) .choices button,
 :where(.event-experience) .treasure button,
-:where(.event-experience) .explore,
-:where(.event-experience) .mapLinks a {
+:where(.event-experience) .explore {
   scroll-margin-top: max(96px, 12svh);
 }
 :where(.event-experience) #menu::backdrop {
@@ -421,15 +422,13 @@
   visibility: hidden;
 }
 :where(.event-experience) .button,
-:where(.event-experience) .explore,
-:where(.event-experience) .mapLinks a {
+:where(.event-experience) .explore {
   position: relative;
   overflow: hidden;
   isolation: isolate;
 }
 :where(.event-experience) .button::after,
-:where(.event-experience) .explore::after,
-:where(.event-experience) .mapLinks a::after {
+:where(.event-experience) .explore::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -444,7 +443,7 @@
   transition: transform 0.6s ease;
 }
 :where(.event-experience)
-  :is(.button, .explore, .mapLinks a):is(:hover, :focus-visible)::after {
+  :is(.button, .explore):is(:hover, :focus-visible)::after {
   transform: translateX(105%);
 }
 

@@ -1,0 +1,18 @@
+.flare {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle closest-side,
+    #e7f7ff 0 14%,
+    #84c9ff 24%,
+    #5981f29c 43%,
+    #5952be45 64%,
+    transparent 90%
+  );
+}

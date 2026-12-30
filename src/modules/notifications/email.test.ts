@@ -72,6 +72,9 @@ test("renders all five templates and escapes account and team names", () => {
       teamName: "<Our Team>",
     });
     expect(rendered.subject).toContain("InnoFusion");
+    if (job.template === "registration-confirmation") {
+      expect(rendered.subject).toBe("Your InnoFusion portal account is ready");
+    }
     expect(rendered.text).toContain(`https://portal.example${path}`);
     expect(rendered.html).toContain(`href="https://portal.example${path}"`);
     expect(rendered.html).toContain("&lt;script&gt;");
