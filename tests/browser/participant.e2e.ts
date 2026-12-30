@@ -58,18 +58,7 @@ test("returning home skips the cinematic intro until the document is reloaded", 
   await skipIntro.click();
   await expect(skipIntro).toBeHidden();
 
-  const header = page.locator(".site-header");
-  const signIn = header.locator(".header-sign-in");
-  if (await signIn.isVisible()) {
-    await signIn.click();
-  } else {
-    await header.getByRole("button", { name: "Menu" }).click();
-    await page
-      .getByRole("dialog", { name: "Navigation" })
-      .getByRole("link", { name: "Sign in", exact: true })
-      .click();
-  }
-  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.goto("/sign-in");
   await portalLogo.click();
   await expect(landingLogo).toBeVisible();
   await expect(skipIntro).toBeHidden();
@@ -222,7 +211,7 @@ test("the loader reaches 100% before unlocking even when the movie stalls", asyn
   ).toBeVisible();
 });
 
-test("event registration and on-site idea submission have separate entry points", async ({
+test("the registration notice has no actions and portal routes remain accessible", async ({
   page,
 }) => {
   await page.route("**/rise.mp4", (route) => route.abort());
@@ -246,73 +235,30 @@ test("event registration and on-site idea submission have separate entry points"
     name: "Registration",
     exact: true,
   });
-  const menu = page.getByRole("button", { name: "Menu" });
-  const menuDialog = page.getByRole("dialog", { name: "Navigation" });
-  const headerOrMenu = async () => {
-    if (await menu.isVisible()) {
-      await menu.click();
-      return menuDialog;
-    }
-    return page.getByRole("banner");
-  };
-  const configuredUrl = process.env.EVENT_REGISTRATION_URL?.trim();
-  if (configuredUrl) {
-    const externalUrl = new URL(configuredUrl).href;
-    const register = registration.getByRole("link", { name: /^Register on / });
-    await expect(register).toHaveAttribute("href", externalUrl);
-    await expect(page.locator("header .event-account a.gold")).toHaveAttribute(
-      "href",
-      externalUrl,
-    );
-    await page.route(
-      (url) => url.href === externalUrl,
-      (route) =>
-        route.fulfill({ contentType: "text/html", body: "Event registration" }),
-    );
-    await page.goto("/#timeline");
-    const navigation = await headerOrMenu();
-    await navigation
-      .getByRole("link", { name: "Register", exact: true })
-      .click();
-    await expect(page).toHaveURL(externalUrl);
-    await page.goto("/#registration");
-  } else {
-    await expect(
-      registration.getByText(
-        "The external event registration link will be posted here.",
-      ),
-    ).toBeVisible();
-    const viewport = page.viewportSize();
-    await page.goto("/#timeline");
-    const navigation = await headerOrMenu();
-    const notice = page.getByRole("dialog", {
-      name: "Registrations will start soon",
-    });
-    await navigation
-      .getByRole("button", { name: "Register", exact: true })
-      .click();
-    await expect(notice).toBeVisible();
-    await expect(page).toHaveURL(/\/#timeline$/);
-    await notice.getByRole("button", { name: "Close" }).click();
-    await expect(notice).toBeHidden();
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await menu.click();
-    await menuDialog
-      .getByRole("button", { name: "Register", exact: true })
-      .click();
-    await expect(menuDialog).toBeHidden();
-    await expect(notice).toBeVisible();
-    await expect(page).toHaveURL(/\/#timeline$/);
-    await page.keyboard.press("Escape");
-    await expect(notice).toBeHidden();
-    if (viewport) await page.setViewportSize(viewport);
-    await page.goto("/#registration");
-  }
-
-  await registration
-    .getByRole("link", { name: "Create a portal account" })
+  await expect(registration.getByText("Starting soon")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Register\b/ })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("link", { name: /^Register\b/ })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Menu\b/ })
     .click();
+  const menu = page.getByRole("dialog", { name: "Navigation" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("button", { name: /^Register\b/ })).toHaveCount(
+    0,
+  );
+  await expect(menu.getByRole("link", { name: /^Register\b/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+
+  const portalLinks = page.locator(
+    'a:is([href="/sign-in"], [href="/sign-up"], [href="/domains"], [href="/submission"])',
+  );
+  await expect(portalLinks).toHaveCount(0);
+  await page.goto("/sign-up");
   await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.locator("html")).not.toHaveAttribute(
     "data-arrival-mounted",
@@ -326,8 +272,7 @@ test("event registration and on-site idea submission have separate entry points"
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 
-  await page.goto("/#registration");
-  await registration.getByRole("link", { name: "Browse challenges" }).click();
+  await page.goto("/domains");
   await expect(page).toHaveURL(/\/domains$/);
   await expect(
     page.getByRole("heading", { name: "Find your challenge." }),
@@ -368,7 +313,10 @@ test("the navigation dialog closes at the desktop breakpoint", async ({
   const primary = page.locator('header nav[aria-label="Primary"]');
   const menu = page.getByRole("dialog", { name: "Navigation" });
   await expect(primary).toBeHidden();
-  await page.getByRole("button", { name: "Menu" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Menu\b/ })
+    .click();
   await expect(menu).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(menu).toBeVisible();
@@ -376,6 +324,45 @@ test("the navigation dialog closes at the desktop breakpoint", async ({
   await page.setViewportSize({ width: 1281, height: 900 });
   await expect(menu).toBeHidden();
   await expect(primary).toBeVisible();
+});
+
+test("the phone Hall turns pages both ways and lets the story scroll normally", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#about", { waitUntil: "domcontentloaded" });
+
+  const hall = page.locator("#hall");
+  const book = hall.locator(".bookFrames");
+  const reading = hall.locator(".reading");
+  await expect(book.locator("img")).toBeVisible();
+  await expect(reading).toHaveCSS("overflow", "visible");
+  await expect(reading.locator("article")).toHaveCSS("transform", "none");
+  await expect(reading.locator("article")).toHaveCSS("pointer-events", "auto");
+  await expect(hall.locator(".hallStage")).toHaveCSS("position", "relative");
+
+  const scrollBook = (progress: number) =>
+    hall.evaluate((section, progress) => {
+      const artwork = section.querySelector(".hallBookStage");
+      const book = section.querySelector(".bookSpace");
+      if (!artwork || !book) throw new Error("The Hall book stage is missing");
+      const inset = parseFloat(getComputedStyle(book).top);
+      const travel = artwork.clientHeight - book.clientHeight - inset;
+      window.scrollTo({
+        top:
+          section.getBoundingClientRect().top +
+          window.scrollY +
+          travel * progress,
+        behavior: "instant",
+      });
+    }, progress);
+
+  await scrollBook(0.5);
+  await expect(book).toHaveAttribute("data-frame", /^(1[3-8][0-9])$/);
+  await scrollBook(1.05);
+  await expect(book).toHaveAttribute("data-frame", "240");
+  await scrollBook(0.5);
+  await expect(book).toHaveAttribute("data-frame", /^(1[3-8][0-9])$/);
 });
 
 test("the timeline light traces the curve forward and back on both layouts", async ({
@@ -638,7 +625,9 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
     page.getByRole("heading", { name: "InnoFusion 4.0", level: 1 }),
   ).toBeVisible();
   await expect(page.locator("#home")).toHaveAttribute("data-loaded", "true");
-  const menu = page.getByRole("button", { name: "Menu" });
+  const menu = page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Menu\b/ });
   await menu.click();
   const navigation = page.getByRole("dialog", { name: "Navigation" });
   await navigation.getByRole("link", { name: "Tracks" }).click();
@@ -687,11 +676,20 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   const milestones = timeline.getByRole("list", { name: "Event milestones" });
   await expect(milestones.getByRole("listitem")).toHaveCount(5);
   await expect(milestones.locator("[data-timeline-marker]")).toHaveCount(5);
+  const registrationOpening = milestones.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Registration Opens" }),
+  });
+  await expect(
+    registrationOpening.getByText("Starting soon", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    registrationOpening.getByText(
+      "The registration opening and partner link will be announced here.",
+    ),
+  ).toBeVisible();
   await expect(milestones.locator("time")).toHaveText([
-    "31 December 2026",
     "3 April 2027",
     "15 May 2027",
-    "10 May 2027",
     "27 June 2027",
   ]);
   await expect(
@@ -722,10 +720,14 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   const third = page.getByRole("button", { name: /^Third place/ });
   await second.click();
   await expect(second).toHaveAttribute("aria-expanded", "true");
+  await expect(prize).toHaveAttribute("aria-expanded", "false");
   await expect(second.locator('[data-familiar="wolf"]')).toBeVisible();
   await third.click();
   await expect(third).toHaveAttribute("aria-expanded", "true");
+  await expect(second).toHaveAttribute("aria-expanded", "false");
   await expect(third.locator('[data-familiar="stag"]')).toBeVisible();
+  await third.click();
+  await expect(third).toHaveAttribute("aria-expanded", "false");
   const grounds = page.getByRole("region", {
     name: "The Enchanted Grounds of UEM",
   });

@@ -73,8 +73,6 @@ export function Title({
     </div>
   );
 }
-const registrationNoticeId = "registration-notice";
-
 export function Register({
   registration,
   label = "Register",
@@ -84,29 +82,11 @@ export function Register({
   label?: string;
   onClick?: () => void;
 }) {
-  if (registration) {
-    return (
-      <a href={registration.href} className="button gold" onClick={onClick}>
-        {label} <b aria-hidden="true">↗</b>
-      </a>
-    );
-  }
-
+  if (!registration) return null;
   return (
-    <button
-      type="button"
-      className="button gold"
-      aria-haspopup="dialog"
-      aria-controls={registrationNoticeId}
-      onClick={() => {
-        onClick?.();
-        document
-          .querySelector<HTMLDialogElement>(`#${registrationNoticeId}`)
-          ?.showModal();
-      }}
-    >
-      {label}
-    </button>
+    <a href={registration.href} className="button gold" onClick={onClick}>
+      {label} <b aria-hidden="true">↗</b>
+    </a>
   );
 }
 
@@ -125,27 +105,30 @@ export function Registration({
       <p>
         {registration
           ? `Complete your event registration on ${registration.platform}.`
-          : "The external event registration link will be posted here."}
+          : "Starting soon"}
       </p>
-      <div className="registration-actions">
-        <Register
-          registration={registration}
-          label={
-            registration ? `Register on ${registration.platform}` : undefined
-          }
-        />
-        <Link href="/domains" className="button">
-          Browse challenges
-        </Link>
-        <Link href="/submission" className="button">
-          Submit your idea
-        </Link>
-      </div>
-      <p>
-        After registering, <Link href="/sign-up">create a portal account</Link>{" "}
-        or <Link href="/sign-in">sign in</Link> to set up your team and submit
-        your idea here.
-      </p>
+      {registration && (
+        <>
+          <div className="registration-actions">
+            <Register
+              registration={registration}
+              label={`Register on ${registration.platform}`}
+            />
+            <Link href="/domains" className="button">
+              Browse challenges
+            </Link>
+            <Link href="/submission" className="button">
+              Submit your idea
+            </Link>
+          </div>
+          <p>
+            After registering,{" "}
+            <Link href="/sign-up">create a portal account</Link> or{" "}
+            <Link href="/sign-in">sign in</Link> to set up your team and submit
+            your idea here.
+          </p>
+        </>
+      )}
     </section>
   );
 }
@@ -193,14 +176,22 @@ export function Navigation({
         Skip animation
       </a>
       <header className="site-header">
-        <a href="#home" aria-label="InnoFusion 4.0 home">
+        <a
+          className="header-logos"
+          href="#home"
+          aria-label="InnoFusion 4.0 home"
+        >
+          <Logo name="university" />
+          <Logo name="organizer" />
           <Logo name="event" />
         </a>
         <nav aria-label="Primary">{links}</nav>
         <div className="event-account">
-          <Link className="header-sign-in" href="/sign-in">
-            Sign in
-          </Link>
+          {registration && (
+            <Link className="header-sign-in" href="/sign-in">
+              Sign in
+            </Link>
+          )}
           <Register registration={registration} />
         </div>
         <button
@@ -231,26 +222,22 @@ export function Navigation({
             </button>
           </form>
           <nav aria-label="Mobile">{links}</nav>
-          <nav aria-label="Account">
-            <Link href="/sign-in" onClick={() => menu.current?.close()}>
-              Sign in
-            </Link>
-            <Link href="/domains" onClick={() => menu.current?.close()}>
-              Challenges
-            </Link>
-          </nav>
+          {registration && (
+            <nav aria-label="Account">
+              <Link href="/sign-in" onClick={() => menu.current?.close()}>
+                Sign in
+              </Link>
+              <Link href="/domains" onClick={() => menu.current?.close()}>
+                Challenges
+              </Link>
+            </nav>
+          )}
           <Register
             registration={registration}
             onClick={() => menu.current?.close()}
           />
         </article>
       </dialog>
-      {!registration && (
-        <Modal
-          id={registrationNoticeId}
-          title="Registrations will start soon"
-        />
-      )}
     </>
   );
 }

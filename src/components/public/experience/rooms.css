@@ -302,12 +302,9 @@
   animation: none;
 }
 :where(.event-experience)[data-tier="low"] .model,
-:where(.event-experience)[data-tier="low"] .bookSpace {
+:where(.event-experience):is([data-tier="low"], [data-tier="balanced"])
+  .bookSpace {
   filter: none;
-}
-/* Never paint a scheduled milestone onto the decorative pending arc. */
-.event-experience:has(#menu[open]) header[data-register] .gold {
-  visibility: hidden;
 }
 :where(.event-experience) header nav,
 :where(.event-experience) .menu {
@@ -349,6 +346,21 @@
   transform: none;
 }
 
+:where(.event-experience) .site-header .header-logos {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(7px, 0.85vw, 13px);
+}
+:where(.event-experience) .header-logos .brand {
+  width: clamp(43px, 4.4vw, 64px);
+  height: clamp(32px, 3.35vw, 46px);
+}
+:where(.event-experience) .header-logos .brand:last-child {
+  width: clamp(40px, 4.3vw, 60px);
+  height: clamp(40px, 4.3vw, 60px);
+}
+
 :where(.event-experience) .site-header .event-account {
   justify-self: end;
   flex-wrap: nowrap;
@@ -363,23 +375,6 @@
 :where(.event-experience) .site-header .gold {
   opacity: 1;
   visibility: visible;
-}
-
-:where(.event-experience) #registration-notice {
-  width: min(90vw, 24rem);
-}
-:where(.event-experience) #registration-notice article {
-  padding: 1.25rem 1.4rem 1.7rem;
-}
-:where(.event-experience) #registration-notice form button {
-  width: 44px;
-  height: 44px;
-  margin: -0.65rem -0.5rem 0 auto;
-}
-:where(.event-experience) #registration-notice h3 {
-  font-size: clamp(1.4rem, 4vw, 1.65rem);
-  text-align: center;
-  text-transform: none;
 }
 
 :where(.event-experience) .registration-panel {

@@ -16,6 +16,7 @@ import {
 import Hero from "@/components/public/experience/sections/Hero";
 import { Tracks } from "@/components/public/experience/sections/Tracks";
 import { WandCursor } from "@/components/public/experience/components/WandCursor";
+import { portalEntryPointsOpen } from "@/components/public/experience/config/event";
 import { getEventRegistration } from "@/lib/event-registration";
 import "@/components/public/experience/base.css";
 import "@/components/public/experience/chapters.css";
@@ -23,18 +24,22 @@ import "@/components/public/experience/depth.css";
 import "@/components/public/experience/rooms.css";
 
 export default function HomePage() {
-  const registration = getEventRegistration();
+  const configuredRegistration = getEventRegistration();
+  const registration = portalEntryPointsOpen
+    ? configuredRegistration
+    : undefined;
+  const registrationOpen = Boolean(registration);
   return (
     <div className="event-experience">
       <Navigation registration={registration} />
       <main>
         <Hero registration={registration} />
         <Hall />
-        <Tracks />
-        <Timeline />
+        <Tracks registrationOpen={registrationOpen} />
+        <Timeline registrationOpen={registrationOpen} />
         <Rewards />
         <Grounds />
-        <FAQ />
+        <FAQ registrationOpen={registrationOpen} />
         <Registration registration={registration} />
       </main>
       <Archives />

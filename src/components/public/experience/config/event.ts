@@ -1,3 +1,6 @@
+// Opening registration also requires a valid EVENT_REGISTRATION_URL.
+export const portalEntryPointsOpen = false;
+
 export const branding = {
   event: "/innofusion/figma/if-logo.png",
   university: "/innofusion/figma/logo-uem.png",
@@ -20,7 +23,7 @@ export const event = {
   editions: {
     "InnoFusion 1.0 — 2024": "https://v1.innofusion.tech/",
     "InnoFusion 2.0 — 2025": "https://v2.innofusion.tech/",
-    "InnoFusion 3.0 — 2026": "https://www.innofusion.tech/",
+    "InnoFusion 3.0 — 2026": "https://v3.innofusion.tech/",
   },
 };
 export const navigation = [

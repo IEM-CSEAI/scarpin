@@ -28,11 +28,22 @@ export function mountTimelineTrail(experience: HTMLElement) {
   // Measure in CSS pixels so the dashed stroke and light use the same arc
   // length. Sampling at refresh keeps SVG layout reads off the scroll path.
   const sampleCount = 64;
+  const samples = new Map<
+    SVGPathElement,
+    { width: number; height: number; points: DOMPoint[] }
+  >();
   const measure = () => {
     const origin = route.getBoundingClientRect();
     const bounds = segments.map(({ svg }) => svg.getBoundingClientRect());
     return segments.map(({ path, svg, guide }, row) => {
       const { width, height, left, top } = bounds[row];
+      const cached = samples.get(path);
+      if (cached && cached.width === width && cached.height === height)
+        return {
+          left: left - origin.left,
+          top: top - origin.top,
+          points: cached.points,
+        };
       const curve = timelineCurve(width, height);
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       guide?.setAttribute("d", curve);
@@ -42,6 +53,7 @@ export function mountTimelineTrail(experience: HTMLElement) {
       const points = Array.from({ length: sampleCount + 1 }, (_, index) =>
         path.getPointAtLength((length * index) / sampleCount),
       );
+      samples.set(path, { width, height, points });
       return { left: left - origin.left, top: top - origin.top, points };
     });
   };

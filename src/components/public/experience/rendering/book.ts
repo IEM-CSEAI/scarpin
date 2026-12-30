@@ -4,11 +4,6 @@ import { range } from "../utilities/math";
 const directory = "/innofusion/experience/great-hall/book/";
 export const openBook = `${directory}open-book.webp`;
 export const closedBook = `${directory}closed-book.webp`;
-function bookSource(index: number) {
-  if (index === 0 || index >= 240) return closedBook;
-  return `${directory}frames/${String(index).padStart(3, "0")}.webp`;
-}
-
 // Source frame indices, including the two stationary ends of the shot.
 const cues = [
   [0.1, 0],
@@ -41,11 +36,14 @@ function bookFrame(progress: number) {
 export function mountBook(section: HTMLElement) {
   const host = section.querySelector<HTMLElement>(".bookFrames")!;
   const { compact, light } = quality();
+  // Each sheet holds nine consecutive poses in a 3×3 grid.
+  const sheetSpan = 3 * 9;
+  const sheetFor = (frame: number) => Math.floor(frame / sheetSpan);
   const cache = new Map<number, HTMLImageElement>();
   const pending = new Set<number>();
   const failed = new Set<number>();
   let target = 0;
-  let painted = 0;
+  let painted = -1;
   let direction = 1;
   let nearby = false;
   let stopped = false;
@@ -59,8 +57,8 @@ export function mountBook(section: HTMLElement) {
     pending.add(index);
     const image = new Image();
     image.alt = "";
-    image.fetchPriority = index === target ? "auto" : "low";
-    image.src = bookSource(index);
+    image.fetchPriority = index === sheetFor(target) ? "auto" : "low";
+    image.src = `${directory}${compact ? "compact" : "large"}/${index}.webp`;
     try {
       await image.decode();
       if (!stopped && nearby) cache.set(index, image);
@@ -72,10 +70,18 @@ export function mountBook(section: HTMLElement) {
     }
   }
 
+  function show(frame: HTMLImageElement, index: number) {
+    const tile = (index / 3) % 9;
+    frame.style.transform = `translate3d(${(-(tile % 3) * 100) / 3}%, ${(-Math.floor(tile / 3) * 100) / 3}%, 0)`;
+    if (frame !== host.firstChild) host.replaceChildren(frame);
+    host.dataset.frame = String(index);
+    painted = index;
+  }
+
   function paint() {
     raf = 0;
     if (!nearby || stopped) return;
-    if (failed.has(target)) {
+    if (failed.has(sheetFor(target))) {
       // Reveal the static spread and readable copy, without changing page height.
       stopped = true;
       section.setAttribute("data-book-static", "");
@@ -87,29 +93,29 @@ export function mountBook(section: HTMLElement) {
     // A fling can advance faster than decode. Present the closest ready
     // frame between the last paint and the target, never a stale overshoot.
     let next = painted;
-    for (const index of cache.keys()) {
-      if (target > painted && index > next && index <= target) next = index;
-      if (target < painted && index < next && index >= target) next = index;
+    for (const key of cache.keys()) {
+      const first = key * sheetSpan;
+      const last = first + sheetSpan - 3;
+      if (target > painted && first <= target)
+        next = Math.max(next, Math.min(last, target));
+      if (target < painted && last >= target)
+        next = Math.min(next, Math.max(first, target));
     }
-    const frame = cache.get(next);
-    if (frame && frame !== host.firstChild) {
-      host.replaceChildren(frame);
-      host.dataset.frame = String(next);
-      painted = next;
-    }
-    const wanted = (
-      target === 0
-        ? [0, 15, 18, 21, 24, 27]
-        : [0, 1, 2, -1, 3, 4, -2, 5].map((n) => target + 3 * n * direction)
-    ).slice(0, light ? 1 : compact ? 4 : 8);
+    const frame = cache.get(sheetFor(next));
+    if (frame && next !== painted) show(frame, next);
+    const group = sheetFor(target);
+    const wanted = [group, group + direction, group - direction].slice(
+      0,
+      light ? 1 : compact ? 3 : 2,
+    );
     for (const index of cache.keys()) {
       if (!wanted.includes(index)) cache.delete(index);
     }
     for (const index of wanted) {
-      if (pending.size >= (compact ? 2 : 3)) break;
+      if (pending.size >= 2) break;
       if (
         index < 0 ||
-        index > 240 ||
+        index > sheetFor(240) ||
         cache.has(index) ||
         pending.has(index) ||
         failed.has(index)
@@ -130,11 +136,16 @@ export function mountBook(section: HTMLElement) {
   observer.observe(section);
 
   return {
-    seek(progress: number) {
-      const index = bookFrame(progress);
+    seek(progress: number, { uniform = false } = {}) {
+      const index = uniform
+        ? 3 * Math.round(80 * progress)
+        : bookFrame(progress);
       if (target === index) return;
       direction = Math.sign(index - target);
       target = index;
+      // An already decoded sheet can follow the scroll update directly.
+      const ready = cache.get(sheetFor(index));
+      if (nearby && ready && index !== painted) show(ready, index);
       schedule();
     },
     destroy() {

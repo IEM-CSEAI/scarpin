@@ -61,63 +61,108 @@ export default function Motion() {
 function mountChapters(experience: HTMLElement) {
   const media = gsap.matchMedia(experience);
   media.add("(prefers-reduced-motion: no-preference)", () => {
-    function scrub(
-      selector: string,
-      render: (el: HTMLElement, p: number) => void,
-      end: string | (() => string) = "bottom bottom",
-    ) {
-      const el = experience.querySelector<HTMLElement>(selector);
-      if (!el) return;
-      const update = (t: ScrollTrigger) => render(el, t.progress);
-      const t = ScrollTrigger.create({
-        trigger: el,
-        start: "top top",
-        end,
-        onUpdate: update,
-        onRefresh: update,
-      });
-      update(t);
-    }
     const hall = experience.querySelector<HTMLElement>("#hall");
     const reading = hall?.querySelector<HTMLElement>(".reading");
     const article = reading?.querySelector("article");
     const stage = hall?.querySelector<HTMLElement>(".hallStage");
-    if (!hall || !reading || !article || !stage) return;
+    const bookStage = hall?.querySelector<HTMLElement>(".hallBookStage");
+    const bookSpace = hall?.querySelector<HTMLElement>(".bookSpace");
+    if (!hall || !reading || !article || !stage || !bookStage || !bookSpace)
+      return;
     const book = mountBook(hall);
+    // Scope inherited CSS variables to the layers that actually consume them.
+    const channel = (name: string, selector: string) => {
+      const layers = hall.querySelectorAll<HTMLElement>(selector);
+      let previous = "";
+      return {
+        set(value: number) {
+          const next = value.toFixed(4);
+          if (next === previous) return;
+          previous = next;
+          for (const layer of layers) layer.style.setProperty(name, next);
+        },
+        clear() {
+          previous = "";
+          for (const layer of layers) layer.style.removeProperty(name);
+        },
+      };
+    };
+    const channels = {
+      pageGlow: channel("--page-glow", ".bookSpace, .candlelight"),
+      bookLight: channel("--book-light", ".bookSpace, .candlelight"),
+      sparks: channel("--release", ".bookSparks"),
+      exit: channel("--hall-exit", ".hall"),
+      chapter: channel("--chapter", ".chapterIntro, .bookSpace"),
+      heading: channel("--heading", ".reading .heading"),
+      first: channel("--first", ".bookSpace, article > p:first-of-type"),
+      second: channel("--second", "article > p + p, .facts"),
+      pan: channel("--pan", ".reading article"),
+      imagination: channel("--imagination", ".nextChapter"),
+    };
+    const keys = Object.keys(channels) as (keyof typeof channels)[];
+    const mobileGlow = channel("--page-glow", ".bookSpace");
     const removeDepth = mountDepth(experience);
+    let compact = false;
+    let lead = 0;
     // Measure only on reflow. The text can travel without displacing the book.
     const measureCopy = () => {
-      const overflow = Math.max(0, article.offsetHeight - reading.clientHeight);
+      const overflow = compact
+        ? 0
+        : Math.max(0, article.offsetHeight - reading.clientHeight);
       reading.style.setProperty("--overflow", `${overflow}px`);
       reading.toggleAttribute("data-paged", overflow > 0);
     };
     const reflow = new ResizeObserver(measureCopy);
     reflow.observe(article);
     reflow.observe(reading);
-    measureCopy();
-    scrub(
-      "#hall",
-      (el, p) => {
-        const scene = hallScene(p);
-        const style = el.style;
-        style.setProperty("--page-glow", String(scene.pageGlow));
-        style.setProperty("--book-light", String(scene.bookLight));
-        style.setProperty("--release", String(scene.sparks));
-        style.setProperty("--hall-exit", String(scene.exit));
-        style.setProperty("--chapter", String(scene.chapter));
-        style.setProperty("--heading", String(scene.heading));
-        style.setProperty("--first", String(scene.first));
-        style.setProperty("--second", String(scene.second));
-        style.setProperty("--pan", String(scene.pan));
-        style.setProperty("--imagination", String(scene.imagination));
-        el.toggleAttribute("data-reading", scene.second > 0);
-        el.toggleAttribute("data-lit", scene.hall > 0);
-        el.toggleAttribute("data-chapter", scene.chapter > 0);
-        el.toggleAttribute("data-next", scene.imagination > 0);
-        book.seek(scene.book);
+    const drawHall = ({ progress }: ScrollTrigger) => {
+      hall.toggleAttribute("data-lit", progress > 0);
+      const scene = hallScene(progress);
+      hall.toggleAttribute("data-reading", compact || scene.second > 0);
+      if (compact) {
+        mobileGlow.set(scene.pageGlow);
+        book.seek(progress, { uniform: true });
+        return;
+      }
+      for (const key of keys) channels[key].set(scene[key]);
+      hall.toggleAttribute("data-chapter", scene.chapter > 0);
+      hall.toggleAttribute("data-next", scene.imagination > 0);
+      book.seek(scene.book);
+    };
+    const hallTrigger = ScrollTrigger.create({
+      trigger: hall,
+      start: () => {
+        // Hash navigation leaves room for the fixed header.
+        const clearance =
+          Number.parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          ) || 0;
+        lead = bookStage.offsetHeight > 0 ? clearance + 12 : 0;
+        return `top ${lead}px`;
       },
-      () => `+=${hall.offsetHeight - stage.offsetHeight}`,
-    );
+      end: () => {
+        const previous = compact;
+        compact = bookStage.offsetHeight > 0;
+        if (previous !== compact) {
+          mobileGlow.clear();
+          for (const key of keys) channels[key].clear();
+          hall.removeAttribute("data-chapter");
+          hall.removeAttribute("data-reading");
+          hall.removeAttribute("data-next");
+        }
+        measureCopy();
+        const distance = compact
+          ? bookStage.clientHeight -
+            bookSpace.offsetHeight -
+            Number.parseFloat(getComputedStyle(bookSpace).top) +
+            lead
+          : hall.offsetHeight - stage.offsetHeight;
+        return `+=${Math.max(1, distance)}`;
+      },
+      onUpdate: drawHall,
+      onRefresh: drawHall,
+    });
+    drawHall(hallTrigger);
     const removeGrounds = mountGrounds(experience);
     const removeTimeline = mountTimelineTrail(experience);
     [...experience.querySelectorAll<HTMLElement>(".reveal")].forEach(
@@ -148,19 +193,8 @@ function mountChapters(experience: HTMLElement) {
       hall.removeAttribute("data-lit");
       hall.removeAttribute("data-chapter");
       hall.removeAttribute("data-next");
-      for (const key of [
-        "--release",
-        "--page-glow",
-        "--book-light",
-        "--hall-exit",
-        "--chapter",
-        "--imagination",
-        "--heading",
-        "--first",
-        "--second",
-        "--pan",
-      ])
-        hall.style.removeProperty(key);
+      for (const key of keys) channels[key].clear();
+      mobileGlow.clear();
     };
   });
   // Refresh when content changes the positions of later scenes.

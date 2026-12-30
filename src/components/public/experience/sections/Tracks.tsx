@@ -120,7 +120,7 @@ function Viewer({ track }: { track: (typeof tracks)[number] }) {
     </div>
   );
 }
-export function Tracks() {
+export function Tracks({ registrationOpen }: { registrationOpen: boolean }) {
   const [selection, setSelection] = useState({ index: 0, manual: false });
   const { index, manual } = selection;
   const [visible, setVisible] = useState(false);
@@ -184,7 +184,11 @@ export function Tracks() {
         <h2 id="tracks-title">
           The Seven Magical <span>Disciplines</span>
         </h2>
-        <p>Explore each discipline and browse the published challenges.</p>
+        <p>
+          {registrationOpen
+            ? "Explore each discipline and browse the published challenges."
+            : "Explore the seven hackathon disciplines."}
+        </p>
       </div>
       <div
         ref={exhibit}
@@ -318,9 +322,11 @@ export function Tracks() {
           </button>
         </div>
       </div>
-      <Link className="button gold catalogue-entry" href="/domains">
-        Browse challenges
-      </Link>
+      {registrationOpen && (
+        <Link className="button gold catalogue-entry" href="/domains">
+          Browse challenges
+        </Link>
+      )}
       <Modal
         title={title}
         id="discipline"
@@ -340,9 +346,11 @@ export function Tracks() {
             <li key={pillar}>{pillar}</li>
           ))}
         </ul>
-        <Link className="button gold" href="/domains">
-          Browse challenges
-        </Link>
+        {registrationOpen && (
+          <Link className="button gold" href="/domains">
+            Browse challenges
+          </Link>
+        )}
       </Modal>
     </section>
   );
