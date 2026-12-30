@@ -7,13 +7,16 @@ type Milestone = {
   status?: string;
 };
 
-export const milestones: readonly Milestone[] = [
+export const getMilestones = (
+  registrationOpen: boolean,
+): readonly Milestone[] => [
   {
     id: "registration",
     name: "Registration Opens",
-    description:
-      "Register for InnoFusion 4.0 through the event’s registration partner.",
-    status: "Starting soon",
+    description: registrationOpen
+      ? "Register for InnoFusion 4.0 through the event’s registration partner."
+      : "The registration opening and partner link will be announced here.",
+    status: registrationOpen ? "Open" : "Starting soon",
     art: "time0.webp",
   },
   {

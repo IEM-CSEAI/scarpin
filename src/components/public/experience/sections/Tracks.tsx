@@ -1,5 +1,4 @@
 "use client";
-import { portalEntryPointsOpen } from "../config/event";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -121,7 +120,7 @@ function Viewer({ track }: { track: (typeof tracks)[number] }) {
     </div>
   );
 }
-export function Tracks() {
+export function Tracks({ registrationOpen }: { registrationOpen: boolean }) {
   const [selection, setSelection] = useState({ index: 0, manual: false });
   const { index, manual } = selection;
   const [visible, setVisible] = useState(false);
@@ -186,7 +185,7 @@ export function Tracks() {
           The Seven Magical <span>Disciplines</span>
         </h2>
         <p>
-          {portalEntryPointsOpen
+          {registrationOpen
             ? "Explore each discipline and browse the published challenges."
             : "Explore the seven hackathon disciplines."}
         </p>
@@ -323,7 +322,7 @@ export function Tracks() {
           </button>
         </div>
       </div>
-      {portalEntryPointsOpen && (
+      {registrationOpen && (
         <Link className="button gold catalogue-entry" href="/domains">
           Browse challenges
         </Link>
@@ -347,7 +346,7 @@ export function Tracks() {
             <li key={pillar}>{pillar}</li>
           ))}
         </ul>
-        {portalEntryPointsOpen && (
+        {registrationOpen && (
           <Link className="button gold" href="/domains">
             Browse challenges
           </Link>

@@ -1,4 +1,4 @@
-// Enable the landing-page portal links when registration opens.
+// Opening registration also requires a valid EVENT_REGISTRATION_URL.
 export const portalEntryPointsOpen = false;
 
 export const branding = {

@@ -241,7 +241,10 @@ test("the registration notice has no actions and portal routes remain accessible
   );
   await expect(page.getByRole("link", { name: /^Register\b/ })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Menu" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Menu\b/ })
+    .click();
   const menu = page.getByRole("dialog", { name: "Navigation" });
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("button", { name: /^Register\b/ })).toHaveCount(
@@ -310,7 +313,10 @@ test("the navigation dialog closes at the desktop breakpoint", async ({
   const primary = page.locator('header nav[aria-label="Primary"]');
   const menu = page.getByRole("dialog", { name: "Navigation" });
   await expect(primary).toBeHidden();
-  await page.getByRole("button", { name: "Menu" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Menu\b/ })
+    .click();
   await expect(menu).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(menu).toBeVisible();
@@ -619,7 +625,9 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
     page.getByRole("heading", { name: "InnoFusion 4.0", level: 1 }),
   ).toBeVisible();
   await expect(page.locator("#home")).toHaveAttribute("data-loaded", "true");
-  const menu = page.getByRole("button", { name: "Menu" });
+  const menu = page
+    .getByRole("banner")
+    .getByRole("button", { name: /^Menu\b/ });
   await menu.click();
   const navigation = page.getByRole("dialog", { name: "Navigation" });
   await navigation.getByRole("link", { name: "Tracks" }).click();
@@ -668,8 +676,16 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   const milestones = timeline.getByRole("list", { name: "Event milestones" });
   await expect(milestones.getByRole("listitem")).toHaveCount(5);
   await expect(milestones.locator("[data-timeline-marker]")).toHaveCount(5);
+  const registrationOpening = milestones.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Registration Opens" }),
+  });
   await expect(
-    milestones.getByText("Starting soon", { exact: true }),
+    registrationOpening.getByText("Starting soon", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    registrationOpening.getByText(
+      "The registration opening and partner link will be announced here.",
+    ),
   ).toBeVisible();
   await expect(milestones.locator("time")).toHaveText([
     "3 April 2027",

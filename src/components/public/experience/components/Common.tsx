@@ -6,7 +6,6 @@ import {
   branding,
   chapters,
   navigation,
-  portalEntryPointsOpen,
 } from "@/components/public/experience/config/event";
 export function Wordmark({ priority = false }: { priority?: boolean }) {
   return (
@@ -83,7 +82,7 @@ export function Register({
   label?: string;
   onClick?: () => void;
 }) {
-  if (!portalEntryPointsOpen || !registration) return null;
+  if (!registration) return null;
   return (
     <a href={registration.href} className="button gold" onClick={onClick}>
       {label} <b aria-hidden="true">↗</b>
@@ -104,20 +103,16 @@ export function Registration({
     >
       <h2 id="registration-title">Registration</h2>
       <p>
-        {portalEntryPointsOpen && registration
+        {registration
           ? `Complete your event registration on ${registration.platform}.`
           : "Starting soon"}
       </p>
-      {portalEntryPointsOpen && (
+      {registration && (
         <>
           <div className="registration-actions">
             <Register
               registration={registration}
-              label={
-                registration
-                  ? `Register on ${registration.platform}`
-                  : undefined
-              }
+              label={`Register on ${registration.platform}`}
             />
             <Link href="/domains" className="button">
               Browse challenges
@@ -192,7 +187,7 @@ export function Navigation({
         </a>
         <nav aria-label="Primary">{links}</nav>
         <div className="event-account">
-          {portalEntryPointsOpen && (
+          {registration && (
             <Link className="header-sign-in" href="/sign-in">
               Sign in
             </Link>
@@ -227,7 +222,7 @@ export function Navigation({
             </button>
           </form>
           <nav aria-label="Mobile">{links}</nav>
-          {portalEntryPointsOpen && (
+          {registration && (
             <nav aria-label="Account">
               <Link href="/sign-in" onClick={() => menu.current?.close()}>
                 Sign in

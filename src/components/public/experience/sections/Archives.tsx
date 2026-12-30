@@ -7,8 +7,8 @@ import {
 } from "@/components/public/experience/components/Common";
 import { branding, event } from "@/components/public/experience/config/event";
 import { Familiar } from "./Familiar";
-import { questions } from "@/components/public/experience/content/copy";
-export function FAQ() {
+import { getQuestions } from "@/components/public/experience/content/copy";
+export function FAQ({ registrationOpen }: { registrationOpen: boolean }) {
   const [selected, set] = useState(-1);
   return (
     <section id="faq" className="chapter">
@@ -31,7 +31,7 @@ export function FAQ() {
           />
         </div>
         <div>
-          {questions.map(([q, a], i) => (
+          {getQuestions(registrationOpen).map(([q, a], i) => (
             <div className="question" key={q}>
               <h3>
                 <button

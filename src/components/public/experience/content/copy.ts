@@ -1,5 +1,3 @@
-import { portalEntryPointsOpen } from "../config/event";
-
 export const tracks = [
   {
     title: "AIML",
@@ -100,14 +98,14 @@ export const tracks = [
   },
 ] as const;
 
-export const questions = [
+export const getQuestions = (registrationOpen: boolean) => [
   [
     "Who can participate in InnoFusion 4.0?",
     "Eligibility details are awaiting confirmation.",
   ],
   [
     "How do I register for the event?",
-    portalEntryPointsOpen
+    registrationOpen
       ? "Use Register to complete event registration on the partner platform. Then return here to browse challenges and use your portal account to form a team and submit your idea."
       : "Registration is starting soon. Check this page for the opening announcement.",
   ],
@@ -117,7 +115,7 @@ export const questions = [
   ],
   [
     "What are the available tracks?",
-    `${tracks.map((track) => track.title).join(" · ")}.${portalEntryPointsOpen ? " Browse the challenge catalogue for published problem statements." : ""}`,
+    `${tracks.map((track) => track.title).join(" · ")}.${registrationOpen ? " Browse the challenge catalogue for published problem statements." : ""}`,
   ],
   [
     "Is there a registration fee?",

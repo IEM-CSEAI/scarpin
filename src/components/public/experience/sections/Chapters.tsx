@@ -12,7 +12,7 @@ import { Modal, Title } from "@/components/public/experience/components/Common";
 
 import { chapters, event } from "@/components/public/experience/config/event";
 import {
-  milestones,
+  getMilestones,
   timelineCurve,
 } from "@/components/public/experience/config/timeline";
 import timeline from "./timeline.module.css";
@@ -119,7 +119,7 @@ const milestoneDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export function Timeline() {
+export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
   return (
     <section className="chapter" id="timeline" aria-label={chapters.timeline}>
       <div className="dial" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function Timeline() {
       <Title name="timeline" label="03 / The journey begins" />
       <div className={timeline.route} data-timeline-route>
         <ol className={timeline.steps} aria-label="Event milestones">
-          {milestones.map((milestone, index) => {
+          {getMilestones(registrationOpen).map((milestone, index) => {
             const art = milestone.art
               ? `/innofusion/experience/art/${milestone.art}`
               : null;
