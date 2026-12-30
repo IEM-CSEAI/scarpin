@@ -228,10 +228,14 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   reduced.addEventListener(
     "change",
     () => {
+      const includeLayers =
+        !reduced.matches && root.hasAttribute("data-settled");
+      if (includeLayers && root.hasAttribute("data-paused")) {
+        scheduleLandscape();
+        return;
+      }
       cancelLandscape();
-      void prepareLandscape(
-        !reduced.matches && root.hasAttribute("data-settled"),
-      );
+      void prepareLandscape(includeLayers);
       if (!reduced.matches) return;
       reveal();
       carry?.kill();

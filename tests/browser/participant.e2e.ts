@@ -100,9 +100,7 @@ test("restoring the cached homepage dismisses an in-progress cinematic intro", a
   ).toBeVisible();
 });
 
-test("returning to the hero loads its landscape layers after a deep link", async ({
-  page,
-}) => {
+async function configureDesktopHero(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "deviceMemory", { value: 8 });
@@ -119,6 +117,12 @@ test("returning to the hero loads its landscape layers after a deep link", async
       once: true,
     });
   });
+}
+
+test("returning to the hero loads its landscape layers after a deep link", async ({
+  page,
+}) => {
+  await configureDesktopHero(page);
   let releasePoster = () => {};
   const posterGate = new Promise<void>((resolve) => {
     releasePoster = resolve;
@@ -147,6 +151,38 @@ test("returning to the hero loads its landscape layers after a deep link", async
   await expect
     .poll(() => plate.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
+});
+
+test("enabling motion defers landscape layers until the hero returns", async ({
+  page,
+}) => {
+  await configureDesktopHero(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#timeline");
+  const hero = page.locator("#home");
+  const requestedLayers = hero.locator("[data-layer] img[src]");
+  await expect(hero).toHaveAttribute("data-quality", "hd");
+  await expect(hero).toHaveAttribute("data-paused", "");
+  await expect(requestedLayers).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForTimeout(500);
+  await expect(hero).toHaveAttribute("data-paused", "");
+  await expect(requestedLayers).toHaveCount(0);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(hero).not.toHaveAttribute("data-paused", "");
+  await expect(requestedLayers).toHaveCount(3);
+  await expect
+    .poll(() =>
+      requestedLayers.evaluateAll((images) =>
+        images.every(
+          (image) =>
+            image instanceof HTMLImageElement && image.naturalWidth > 0,
+        ),
+      ),
+    )
+    .toBe(true);
 });
 
 test("the loader reaches 100% before unlocking even when the movie stalls", async ({
