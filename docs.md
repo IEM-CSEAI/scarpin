@@ -305,7 +305,9 @@ Account and session rows reference `users.id`. The auth adapter translates `emai
 | `GET /api/auth/get-session` | None | `200`, `principal.userId`, `principal.role`, and `expiresAt` |
 | `POST /api/auth/sign-out` | `{}` | `200`, `{"success":true}`, cookie expiration |
 
-Clients use the same-origin `/api/auth` base path. Send JSON and an `Origin` matching `BETTER_AUTH_URL` for mutations. Browser requests on the same origin supply the session cookie and mutation origin automatically. Redirects and cookie lifetime are controlled by the server. Sessions have a fixed seven-day lifetime. The cookie is HTTP-only with `SameSite=Lax`, and production sets `Secure`. Each protected request checks the stored session, current role, and account status in PostgreSQL. Registration creates an active participant. The verification mapping is in place for the future email verification flow.
+Clients use the same-origin `/api/auth` base path. Send JSON and an `Origin` matching `BETTER_AUTH_URL` for mutations. Browser requests on the same origin supply the session cookie and mutation origin automatically. Redirects and cookie lifetime are controlled by the server. Sessions have a fixed seven-day lifetime. The cookie is HTTP-only with `SameSite=Lax`, and production sets `Secure`. Each protected request checks the stored session, current role, and account status in PostgreSQL. Creating a portal account creates an active participant. The verification mapping is in place for the future email verification flow.
+
+Set `EVENT_REGISTRATION_URL` to the HTTPS Devfolio or Unstop event page before building the website. The Register buttons open that page directly. If the setting is empty, Register opens a short notice in place. Participants return to InnoFusion to browse challenges and use their portal accounts for team setup and idea submission.
 
 Hono feature routes can apply `clientAddress`, `requireSession`, and `requireRole(...allowedRoles)` before checking resource ownership. Auth responses return `401` for missing, expired, or revoked sessions and `403` for suspended users or role mismatches. Next.js protects `/dashboard` for participants, `/workspace` for evaluators, and `/console` for admins. The layouts and individual pages check the role because a shared layout can stay mounted during navigation. Future protected data reads and mutations should enforce the same session, role, and resource checks where they access the data.
 
@@ -979,7 +981,7 @@ The portal shares the existing Next.js process with the API. The participant pag
 
 ### Test issue #8 on Ubuntu
 
-The email worker sends registration confirmations, team join confirmations, scan acceptance and rejection notices, and evaluator assignment messages. Registration confirmation records are created by the credential-account insert in the Better Auth transaction. The migration applies to new registrations. The worker can process an evaluator assignment job once the assignment-producing feature publishes it. Existing invite links continue to be shared from the team dashboard.
+The email worker sends portal account confirmations, team join confirmations, scan acceptance and rejection notices, and evaluator assignment messages. The Better Auth credential-account insert creates the portal confirmation record in the same transaction. The worker can process an evaluator assignment job once the assignment-producing feature publishes it. Existing invite links continue to be shared from the team dashboard.
 
 1. Use a disposable Ubuntu checkout for the integration tests. Once the feature branch is on GitHub, set up the database, Redis, and LocalStack. `just docker-up` creates both the local email queue and its dead-letter queue.
 

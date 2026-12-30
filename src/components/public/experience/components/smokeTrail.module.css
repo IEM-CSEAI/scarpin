@@ -1,0 +1,18 @@
+.puff {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 48% 39%,
+    var(--smoke-light),
+    var(--smoke-color) 50%,
+    var(--smoke-edge) 82%
+  );
+  mask:
+    url("/innofusion/atmosphere/wand-smoke.webp") var(--smoke-cell, left) center
+    / 200% 100% no-repeat;
+}

@@ -66,11 +66,11 @@ export function Catalogue() {
         <div className="portal-hero-content">
           <h1>Find your challenge.</h1>
           <p>
-            Explore the published domains and problem statements for
-            InnoFusion’s 30-hour hackathon.
+            Explore the published domains and problem statements for the
+            InnoFusion idea submission round.
           </p>
-          <Link href="/sign-up" className="portal-button primary">
-            Create an account <span aria-hidden="true">↗</span>
+          <Link href="/submission" className="portal-button primary">
+            Submit your idea <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </section>

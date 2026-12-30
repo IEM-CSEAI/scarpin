@@ -3,7 +3,7 @@ import { SubmissionPortal } from "@/components/participant/submission";
 import { requirePageRole } from "../../auth-guard";
 
 export const metadata: Metadata = {
-  title: "Project submission | InnoFusion 4.0",
+  title: "Idea submission | InnoFusion 4.0",
 };
 
 export default async function SubmissionPage() {
