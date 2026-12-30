@@ -36,9 +36,9 @@ export function heroScene(progress: number) {
   return {
     reveal: settle,
     compose: settle * settle * (3 - 2 * settle),
-    titlePosition: smooth(range(settle, 0, 0.55)),
     title: 1 - smooth(range(exit, 0, 0.22)),
-    details: range(settle, 0.48, 1) * (1 - range(exit, 0.09, 0.32)),
+    details:
+      smooth(range(settle, 0.2, 0.95)) * (1 - smooth(range(exit, 0.09, 0.32))),
     pan: pan * pan * (3 - 2 * pan),
     caption:
       smooth(range(valley, 0, 0.18)) * (1 - smooth(range(valley, 0.61, 0.72))),

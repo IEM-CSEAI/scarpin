@@ -24,6 +24,7 @@
 
   --frame-top: 23svh;
 }
+:global(html[data-arrival-pending]) .stage,
 .hero[data-loaded="false"]:not([data-intro-reveal]) .stage,
 .hero[data-paused] .stage {
   content-visibility: hidden;
@@ -46,20 +47,11 @@
   z-index: 2;
   left: 0;
   top: 0;
-  --origin: calc(15svh * var(--arrival, 0));
   mask-image: linear-gradient(transparent, black 7%);
 
   transform: translate3d(
       0,
-      calc(
-        var(--origin) +
-        (var(--frame-top) - var(--origin)) *
-        var(--compose) -
-        var(--descent, 0) *
-        30svh +
-        var(--approach, 0) *
-        2.4svh
-      ),
+      calc(var(--frame-top) - var(--descent, 0) * 30svh),
       0
     )
     scale(
@@ -179,7 +171,7 @@
   left: 50%;
   width: min(48vw, 72svh);
   margin: 0;
-  transform: translate3d(-50%, calc(var(--approach, 0) * -1svh), 0);
+  translate: -50% 0;
   z-index: 10;
   opacity: calc(var(--intro) * var(--arrival, 0));
 }
@@ -204,7 +196,6 @@
     --frame-top: 22svh;
   }
   .frame {
-    --origin: 15svh;
     height: 68%;
   }
   .stage h1 {
@@ -333,7 +324,7 @@
   background:
     radial-gradient(ellipse at 50% 50%, #9a83bd62, transparent 67%),
     linear-gradient(#08091a38, #07071b85),
-    url(/innofusion/experience/art/sky.webp) center / cover;
+    url(/innofusion/experience/art/sky.webp) center / cover #090819;
   overflow: hidden;
   contain: layout paint;
 }
@@ -437,6 +428,10 @@
 .hero[data-loaded="true"] .loader {
   display: none;
   pointer-events: none;
+}
+:global(html[data-arrival-pending]) .hero[data-loaded="true"] .loader {
+  display: block;
+  pointer-events: auto;
 }
 .dust {
   z-index: 9;
@@ -845,15 +840,9 @@
   transition: --arrival 1.12s cubic-bezier(0.2, 0.68, 0.23, 1);
 }
 .stage h1 {
-  translate: 0 calc(min(2svh, 12px) * (var(--title-position, 0) - 1));
   scale: calc(0.74 + 0.26 * var(--compose));
-  transform-origin: 0 0;
+  transform-origin: center;
   pointer-events: none;
-}
-@media (orientation: portrait) {
-  .stage h1 {
-    translate: 0 calc(min(4svh, 24px) * (var(--title-position, 0) - 1));
-  }
 }
 @media (orientation: landscape) and (max-height: 550px) {
   .stage h1 {
@@ -945,7 +934,6 @@
     --arrival: 1;
   }
   .stage h1 {
-    translate: none;
     scale: 1;
   }
 }

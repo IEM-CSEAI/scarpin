@@ -40,23 +40,21 @@ export function Hall() {
             A new chapter unfolds.
           </div>
           <div className="hallContent">
-            <div className="hallBookStage">
-              <div className="bookSpace" aria-hidden="true">
-                <div className="bookFrames" />
-                <img
-                  src={openBook}
-                  loading="lazy"
-                  alt=""
-                  width={1280}
-                  height={720}
-                  fetchPriority="low"
-                  onError={(event) => {
-                    const image = event.currentTarget;
-                    if (image.getAttribute("src") !== closedBook)
-                      image.src = closedBook;
-                  }}
-                />
-              </div>
+            <div className="bookSpace" aria-hidden="true">
+              <div className="bookFrames" />
+              <img
+                src={openBook}
+                loading="lazy"
+                alt=""
+                width={1280}
+                height={720}
+                fetchPriority="low"
+                onError={(event) => {
+                  const image = event.currentTarget;
+                  if (image.getAttribute("src") !== closedBook)
+                    image.src = closedBook;
+                }}
+              />
             </div>
             <div className="reading">
               <article>

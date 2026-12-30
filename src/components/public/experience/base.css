@@ -447,6 +447,7 @@
   transform: translateX(105%);
 }
 
+html[data-arrival-pending],
 html:has(.event-experience :is(dialog[open], #home[data-loaded="false"])) {
   overflow: hidden;
 }

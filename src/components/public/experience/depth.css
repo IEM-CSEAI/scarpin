@@ -1187,109 +1187,78 @@
   }
 }
 
-:where(.event-experience) .hallBookStage {
-  display: contents;
-}
-
-/* A short book sequence leads into naturally scrolling copy on phones. */
-@media (max-width: 740px), (max-height: 500px) and (pointer: coarse) {
-  :where(.event-experience) #hall,
-  :where(.event-experience) #hall .hallStage {
-    height: auto;
-    min-height: 0;
-  }
-  :where(.event-experience) #hall .hallStage {
-    position: relative;
-    padding: 0;
-  }
-  :where(.event-experience) #about {
-    top: 1px;
-  }
-  :where(.event-experience) .hall {
-    height: auto;
-    background-position: center top;
-    background-size:
-      auto,
-      auto min(96svh, 720px);
-  }
-  :where(.event-experience) .hallContent {
-    display: block;
-    min-height: 0;
-    height: auto;
-    padding: 0 max(6%, calc((100% - 34rem) / 2)) 0;
-  }
-  :where(.event-experience) .hallBookStage {
-    display: block;
-    padding-top: 72px;
-  }
-  :where(.event-experience) .bookSpace {
-    width: min(100%, 420px, 86svh);
-    margin: 0 auto;
-    transform: none;
-  }
-  :where(.event-experience) .reading {
-    margin: 0 auto;
-    max-height: none;
-    overflow: visible;
-  }
-  :where(.event-experience) .reading article {
-    transform: none;
-  }
-  :where(.event-experience) .hall .heading {
-    margin-block: 0 16px;
-  }
-  :where(.event-experience) .hall .heading img {
-    width: min(100%, 340px);
-  }
-  :where(.event-experience) .hall article > p {
-    font-size: clamp(15px, 3.8vw, 17px);
-    line-height: 1.6;
-    margin-bottom: 14px;
-  }
-  :where(.event-experience) .hall .facts {
-    gap: 8px 16px;
-  }
-  :where(.event-experience) .hall .facts li {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  :where(.event-experience) #hall .bookSparks,
-  :where(.event-experience) #hall .chapterIntro {
-    display: none;
-  }
-  :where(.event-experience) #hall .nextChapter {
-    position: relative;
-    inset: auto;
-    margin: clamp(24px, 6svh, 52px) auto 0;
-    padding-inline: 6%;
-    text-align: center;
-    opacity: 1;
-    visibility: visible;
-  }
-  :where(.event-experience) #hall .nextChapter span {
-    margin-bottom: 10px;
-  }
-  :where(.event-experience) #tracks {
-    margin-top: 0;
-    padding-top: clamp(60px, 11svh, 96px);
-  }
-}
-
+/* Give the phone scene its own proportions while keeping the book and copy
+   on the same scroll playhead. */
 @media (prefers-reduced-motion: no-preference) {
   @media (max-width: 740px), (max-height: 500px) and (pointer: coarse) {
-    :where(.event-experience) .hallBookStage::after {
-      /* Scroll room for the page turn. The article begins below the pin. */
-      content: "";
-      display: block;
-      height: clamp(115px, 24svh, 205px);
+    :where(.event-experience) #hall {
+      --step: max(1.65px, 0.23svh);
+    }
+    :where(.event-experience) #about {
+      top: calc(var(--header-clearance) + 75 * var(--step));
+    }
+    :where(.event-experience) .hallContent {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-content: start;
+      align-items: start;
+      gap: clamp(8px, 1.5svh, 16px);
+      padding: max(72px, 9svh) 7% 2svh;
     }
     :where(.event-experience) .bookSpace {
-      position: sticky;
-      top: 72px;
+      width: min(90%, 360px, 40svh);
+      margin: 0 auto;
+      transform: translateY(calc(14svh * var(--chapter, 0)));
     }
-    :where(.event-experience) #hall[data-book-static][data-next] .hallContent {
-      visibility: visible;
+    :where(.event-experience) .reading {
+      margin: 0 auto;
+    }
+    :where(.event-experience) .hall .candlelight {
+      inset: 0 0 auto;
+      height: 45svh;
+    }
+    :where(.event-experience)
+      #hall:not([data-book-static])
+      .reading[data-paged]
+      .heading {
+      opacity: calc(var(--heading, 1) * max(0, 1 - 5 * var(--pan, 0)));
+    }
+    :where(.event-experience) .hall .heading img {
+      width: min(96%, 31svh);
+    }
+    :where(.event-experience) .hall .facts {
+      gap: 8px 14px;
+    }
+    :where(.event-experience) .hall .facts li {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    :where(.event-experience) .chapterIntro {
+      top: 69%;
+    }
+    :where(.event-experience) .nextChapter {
+      top: 69%;
+    }
+    :where(.event-experience) #tracks {
+      margin-top: -8svh;
+      padding-top: clamp(48px, 8svh, 70px);
+    }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    :where(.event-experience) .hallContent {
+      grid-template-columns: 34% minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: center;
+      padding: 70px 5% 2svh;
+    }
+    :where(.event-experience) .bookSpace {
+      width: 100%;
+      transform: none;
+    }
+    :where(.event-experience) .hall .heading img {
+      width: min(96%, 48svh);
     }
   }
 }
