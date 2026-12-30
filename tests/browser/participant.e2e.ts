@@ -174,6 +174,68 @@ test("enabling motion defers landscape layers until the hero returns", async ({
     .toBe(true);
 });
 
+test("returning home renders the arrival script without React script warnings", async ({
+  page,
+}) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (/script tag|hydration|did not match/i.test(message.text()))
+      warnings.push(message.text());
+  });
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "InnoFusion 4.0", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("#home")).toHaveAttribute(
+    "data-quality",
+    /^(hd|portrait)$/,
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.scripts).some(
+          (script) =>
+            script.type === "text/plain" &&
+            script.textContent?.includes("data-arrival-pending"),
+        ),
+      ),
+    )
+    .toBe(true);
+  expect(warnings).toEqual([]);
+});
+
+test("a fresh homepage paints the loader before hydration", async ({
+  page,
+}) => {
+  let releaseScripts = () => {};
+  const scriptGate = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route("**/_next/**/*.js", async (route) => {
+    await scriptGate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-arrival-pending",
+      "",
+    );
+    await expect(
+      page.getByRole("status", { name: "Loading InnoFusion" }),
+    ).toBeVisible();
+    await expect(page.locator("[data-hero-stage]")).toHaveCSS(
+      "content-visibility",
+      "hidden",
+    );
+  } finally {
+    releaseScripts();
+  }
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-arrival-pending",
+    "",
+  );
+});
+
 test("the loader reaches 100% before unlocking even when the movie stalls", async ({
   page,
 }) => {
@@ -326,28 +388,74 @@ test("the navigation dialog closes at the desktop breakpoint", async ({
   await expect(primary).toBeVisible();
 });
 
-test("the phone Hall turns pages both ways and lets the story scroll normally", async ({
+test("the hero keeps its vertical framing while the wordmark and details settle", async ({
   page,
 }) => {
+  await configureDesktopHero(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "InnoFusion 4.0" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const hero = page.locator("#home");
+  await expect(hero).toHaveAttribute("data-quality", "portrait");
+
+  async function pose(progress: number) {
+    await hero.evaluate((element, progress) => {
+      const stage = element.querySelector<HTMLElement>("[data-hero-stage]");
+      if (!stage) throw new Error("The hero stage is missing");
+      const travel = (element as HTMLElement).offsetHeight - stage.offsetHeight;
+      window.scrollTo({ top: travel * progress, behavior: "instant" });
+    }, progress);
+    await expect(hero).not.toHaveAttribute("data-paused", "");
+    await expect(hero.locator("[data-hero-copy]").first()).toHaveCSS(
+      "opacity",
+      progress ? "1" : "0",
+    );
+    return hero.evaluate((element) => {
+      const stage = element.querySelector("[data-hero-stage]");
+      const frame = stage?.querySelector("video")?.parentElement;
+      const title = stage?.querySelector("h1");
+      const courier = stage?.querySelector("[data-hero-courier]");
+      if (!stage || !frame || !title || !courier)
+        throw new Error("The hero is incomplete");
+      const titleBounds = title.getBoundingClientRect();
+      return {
+        titleCenter: titleBounds.left + titleBounds.width / 2,
+        y: new DOMMatrixReadOnly(getComputedStyle(frame).transform).m42,
+        top: stage.getBoundingClientRect().top,
+        scale: Number(getComputedStyle(title).scale),
+        courier: Number(getComputedStyle(courier).opacity),
+      };
+    });
+  }
+
+  const start = await pose(0);
+  const end = await pose(0.285);
+  expect(end.top).toBeCloseTo(start.top);
+  expect(end.y).toBeCloseTo(start.y);
+  expect(end.titleCenter).toBeCloseTo(start.titleCenter, 0);
+  expect(end.scale).toBeGreaterThan(start.scale);
+  expect(end.courier).toBe(1);
+});
+
+test("the phone Hall animates its story and reverses the book as you scroll back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("/#about", { waitUntil: "domcontentloaded" });
 
   const hall = page.locator("#hall");
+  const stage = hall.locator(".hallStage");
   const book = hall.locator(".bookFrames");
   const reading = hall.locator(".reading");
   await expect(book.locator("img")).toBeVisible();
-  await expect(reading).toHaveCSS("overflow", "visible");
-  await expect(reading.locator("article")).toHaveCSS("transform", "none");
-  await expect(reading.locator("article")).toHaveCSS("pointer-events", "auto");
-  await expect(hall.locator(".hallStage")).toHaveCSS("position", "relative");
+  await expect(stage).toHaveCSS("position", "sticky");
 
-  const scrollBook = (progress: number) =>
+  const scrollHall = (progress: number) =>
     hall.evaluate((section, progress) => {
-      const artwork = section.querySelector(".hallBookStage");
-      const book = section.querySelector(".bookSpace");
-      if (!artwork || !book) throw new Error("The Hall book stage is missing");
-      const inset = parseFloat(getComputedStyle(book).top);
-      const travel = artwork.clientHeight - book.clientHeight - inset;
+      const stage = section.querySelector<HTMLElement>(".hallStage");
+      if (!stage) throw new Error("The Hall stage is missing");
+      const travel = section.offsetHeight - stage.offsetHeight;
       window.scrollTo({
         top:
           section.getBoundingClientRect().top +
@@ -357,12 +465,22 @@ test("the phone Hall turns pages both ways and lets the story scroll normally", 
       });
     }, progress);
 
-  await scrollBook(0.5);
-  await expect(book).toHaveAttribute("data-frame", /^(1[3-8][0-9])$/);
-  await scrollBook(1.05);
+  const heading = reading.locator(".heading");
+  await scrollHall(0.1);
+  await expect(heading).toHaveCSS("opacity", "0");
+  await scrollHall(0.34);
+  await expect(heading).toHaveCSS("opacity", "1");
+  await scrollHall(0.5);
+  await expect(book).toHaveAttribute("data-frame", /^1[3-5][0-9]$/);
+  await scrollHall(0.65);
+  await expect(reading.locator("article > p").last()).toHaveCSS("opacity", "1");
+  await scrollHall(0.97);
   await expect(book).toHaveAttribute("data-frame", "240");
-  await scrollBook(0.5);
-  await expect(book).toHaveAttribute("data-frame", /^(1[3-8][0-9])$/);
+  await expect(hall.getByText("Let imagination")).toBeVisible();
+  await scrollHall(0.34);
+  await expect(heading).toHaveCSS("opacity", "1");
+  await scrollHall(0.5);
+  await expect(book).toHaveAttribute("data-frame", /^1[3-5][0-9]$/);
 });
 
 test("the timeline light traces the curve forward and back on both layouts", async ({

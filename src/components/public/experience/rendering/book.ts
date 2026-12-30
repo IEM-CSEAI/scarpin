@@ -136,10 +136,8 @@ export function mountBook(section: HTMLElement) {
   observer.observe(section);
 
   return {
-    seek(progress: number, { uniform = false } = {}) {
-      const index = uniform
-        ? 3 * Math.round(80 * progress)
-        : bookFrame(progress);
+    seek(progress: number) {
+      const index = bookFrame(progress);
       if (target === index) return;
       direction = Math.sign(index - target);
       target = index;

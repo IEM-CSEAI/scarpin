@@ -13,16 +13,6 @@ type ArrivalStatus = "checking" | "play" | "skip";
 
 const ArrivalNavigationContext = createContext<ArrivalStatus>("skip");
 
-function getInitialArrivalStatus(): ArrivalStatus {
-  const { hash } = window.location;
-  if (hash && hash !== "#home") return "skip";
-
-  const [navigation] = performance.getEntriesByType(
-    "navigation",
-  ) as PerformanceNavigationTiming[];
-  return navigation?.type === "back_forward" ? "skip" : "play";
-}
-
 export function ArrivalNavigation({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // The shared layout stays mounted during navigation and resets on reload.
@@ -34,9 +24,11 @@ export function ArrivalNavigation({ children }: { children: ReactNode }) {
     if (pathname !== "/") {
       setStatus("skip");
     } else if (status === "checking") {
-      // Fragments are only available in the browser. Keep the overlay out
-      // of the initial HTML so deep links never have to wait for it.
-      setStatus(getInitialArrivalStatus());
+      setStatus(
+        document.documentElement.hasAttribute("data-arrival-pending")
+          ? "play"
+          : "skip",
+      );
     }
   }, [pathname, status]);
 

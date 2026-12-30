@@ -1,3 +1,4 @@
+import { InlineScript } from "@/components/public/experience/components/InlineScript";
 import Motion from "@/components/public/experience/animation/Motion";
 import {
   Navigation,
@@ -23,6 +24,23 @@ import "@/components/public/experience/chapters.css";
 import "@/components/public/experience/depth.css";
 import "@/components/public/experience/rooms.css";
 
+// Run while parsing a fresh home document, before any landing content can paint.
+const prepareArrival = `
+(() => {
+  if (document.readyState !== "loading" || location.pathname !== "/" ||
+      (location.hash && location.hash !== "#home") ||
+      performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return;
+  const html = document.documentElement;
+  html.setAttribute("data-arrival-pending", "");
+  const release = () => html.removeAttribute("data-arrival-pending");
+  setTimeout(release, 5000);
+  addEventListener("pageshow", (event) => { if (event.persisted) release(); });
+})();
+`;
+
 export default function HomePage() {
   const configuredRegistration = getEventRegistration();
   const registration = portalEntryPointsOpen
@@ -31,6 +49,7 @@ export default function HomePage() {
   const registrationOpen = Boolean(registration);
   return (
     <div className="event-experience">
+      <InlineScript>{prepareArrival}</InlineScript>
       <Navigation registration={registration} />
       <main>
         <Hero registration={registration} />

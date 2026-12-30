@@ -67,6 +67,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     (!location.hash || location.hash === "#home") &&
     scrollY < 2;
   root.dataset.loaded = intro ? "false" : "true";
+  document.documentElement.removeAttribute("data-arrival-pending");
   root.toggleAttribute("data-settled", !intro);
   setBlocked(intro);
   function releaseVideo() {
@@ -363,10 +364,9 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   const interior = stage.querySelector<HTMLElement>("[data-interior]")!;
   const layerTargets: Readonly<Record<string, readonly HTMLElement[]>> = {
     "--compose": [frame, title, shade, courier],
-    "--approach": [frame, title],
+    "--approach": [frame],
     "--intro": [title],
     "--descent": [frame],
-    "--title-position": [title],
     "--landscape": [frame],
     "--beyond": [caption],
     "--cover": [pass],
@@ -429,10 +429,6 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     setSceneStyle("--intro", title);
     setSceneStyle("--rim", reduced.matches ? 0 : compose * (1 - scene.details));
     setSceneStyle("--descent", pan);
-    setSceneStyle(
-      "--title-position",
-      reduced.matches ? 1 : scene.titlePosition,
-    );
     setSceneStyle("--landscape", landscape);
     setSceneStyle("--beyond", caption);
     setSceneStyle("--cover", reduced.matches ? 0 : scene.cover);
