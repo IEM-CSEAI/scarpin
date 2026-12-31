@@ -476,17 +476,27 @@ test("the phone Hall animates its story and reverses the book as you scroll back
 
   const artwork = hall.locator(".bookSpace");
   await expect(artwork).toHaveCSS("animation-name", "none");
-  await expect(artwork).toHaveCSS("transform", "none");
+  await expect(artwork).toHaveCSS("translate", "none");
   await page.evaluate(() => document.fonts.ready);
   let anchoredTop: number | undefined;
+  const depths: number[] = [];
   for (const progress of [0.02, 0.07, 0.1, 0.14, 0.19, 0.24, 0.34, 0.5]) {
     await scrollHall(progress);
-    const top = await artwork.evaluate(
-      (element) => element.getBoundingClientRect().top,
-    );
+    const { top, depth, y } = await artwork.evaluate((element) => {
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+      return {
+        top: element.getBoundingClientRect().top,
+        depth: matrix.m43,
+        y: matrix.m42,
+      };
+    });
     anchoredTop ??= top;
     expect(top).toBeCloseTo(anchoredTop, 0);
+    expect(y).toBe(0);
+    depths.push(depth);
   }
+  expect(depths[0]).toBe(0);
+  expect(depths.at(-1)).toBeCloseTo(36);
 
   const heading = reading.locator(".heading");
   await scrollHall(0.1);

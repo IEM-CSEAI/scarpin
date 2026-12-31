@@ -73,9 +73,10 @@
   pointer-events: auto;
 }
 :where(.event-experience) .bookSpace {
-  transform: perspective(1200px) rotateX(calc(var(--look-y, 0) * -5deg))
+  --book-transform: perspective(1200px) rotateX(calc(var(--look-y, 0) * -5deg))
     rotateY(calc(var(--look-x, 0) * 9deg))
     translateZ(calc(var(--first, 0) * 36px));
+  transform: var(--book-transform);
 }
 :where(.event-experience) .bookSpace::before {
   content: "";
@@ -1211,7 +1212,8 @@
       margin: 0 auto;
       animation: none;
       translate: none;
-      transform: none;
+      transform: var(--book-transform);
+      transform-origin: 50% 0;
     }
     :where(.event-experience) .reading {
       margin: 0 auto;
@@ -1257,7 +1259,7 @@
     }
     :where(.event-experience) .bookSpace {
       width: 100%;
-      transform: none;
+      transform: var(--book-transform);
     }
     :where(.event-experience) .hall .heading img {
       width: min(96%, 48svh);
