@@ -48,11 +48,9 @@ export function ThemeMusic() {
   function toggleMusic() {
     const player = audio.current;
     if (!player) return;
+    autoplay.current?.abort();
     if (player.paused) void player.play().catch(() => {});
-    else {
-      autoplay.current?.abort();
-      player.pause();
-    }
+    else player.pause();
   }
 
   const label = unavailable

@@ -580,6 +580,13 @@ test("the timeline light traces the curve forward and back on both layouts", asy
 
     await scrollToProgress(0.1015);
     await expect(litMarkers).toHaveCount(1);
+    await expect
+      .poll(() =>
+        firstTrace.evaluate((path) =>
+          Number.parseFloat(getComputedStyle(path).strokeDashoffset),
+        ),
+      )
+      .toBeCloseTo(0.5, 1);
     const smoke = route.locator("[data-timeline-smoke] [data-smoke-puff]");
     await expect(smoke.first()).toHaveCSS("mask-image", /wand-smoke\.webp/);
     await expect
@@ -713,6 +720,42 @@ test("theme music retries on first scroll and stays paused after the sound toggl
   await playMusic.click();
   await expect(pauseMusic).toBeVisible();
   await expect(documentElement).toHaveAttribute("data-audio-attempts", "4");
+});
+
+test("a failed manual music start disables automatic retries", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    let attempts = 0;
+    HTMLMediaElement.prototype.play = function () {
+      if (this instanceof HTMLAudioElement) {
+        document.documentElement.dataset.audioAttempts = String(++attempts);
+        if (attempts <= 2) {
+          return Promise.reject(
+            new DOMException("Playback blocked", "NotAllowedError"),
+          );
+        }
+      }
+      return play.call(this);
+    };
+  });
+  await page.goto("/");
+  const documentElement = page.locator("html");
+  const playMusic = page.getByRole("button", { name: "Play theme music" });
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "1");
+  await playMusic.click();
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "2");
+
+  await playMusic.blur();
+  await page.keyboard.press("PageDown");
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "2");
+  await playMusic.click();
+  await expect(
+    page.getByRole("button", { name: "Pause theme music" }),
+  ).toBeVisible();
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "3");
 });
 
 test("the visible disciplines automatically rotate through all seven in order", async ({
