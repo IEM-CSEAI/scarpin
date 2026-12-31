@@ -306,7 +306,7 @@ export function Grounds() {
           <h2 id="grounds-title">
             The Enchanted <span>Grounds of UEM</span>
           </h2>
-          <p>University of Engineering and Management, New Town, Kolkata</p>
+          <p>University of Engineering and Management, Kolkata</p>
         </div>
         <div className={grounds.rig}>
           <div className={grounds.paper} data-grounds-paper>
@@ -420,7 +420,7 @@ export function Grounds() {
         </div>
       </div>
       <Modal id="campus" title="UEM Kolkata">
-        <p>University of Engineering and Management, New Town, Kolkata</p>
+        <p>University of Engineering and Management, Kolkata</p>
         <a
           className="directions"
           href={event.mapsUrl}
