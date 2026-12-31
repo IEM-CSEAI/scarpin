@@ -16,6 +16,7 @@ import {
 } from "@/components/public/experience/sections/Chapters";
 import Hero from "@/components/public/experience/sections/Hero";
 import { Tracks } from "@/components/public/experience/sections/Tracks";
+import { ThemeMusic } from "@/components/public/experience/components/ThemeMusic";
 import { WandCursor } from "@/components/public/experience/components/WandCursor";
 import { portalEntryPointsOpen } from "@/components/public/experience/config/event";
 import { getEventRegistration } from "@/lib/event-registration";
@@ -52,6 +53,7 @@ export default function HomePage() {
     <div className="event-experience">
       <InlineScript>{prepareArrival}</InlineScript>
       <Navigation registration={registration} />
+      <ThemeMusic />
       <main>
         <Hero registration={registration} />
         <Hall />

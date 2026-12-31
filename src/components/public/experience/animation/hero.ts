@@ -37,7 +37,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
       element instanceof HTMLElement &&
       element !== root &&
       element !== main &&
-      !element.classList.contains("skip"),
+      !element.matches(".skip, .theme-music"),
   );
   const setBlocked = (value: boolean) => {
     stage.inert = value;
