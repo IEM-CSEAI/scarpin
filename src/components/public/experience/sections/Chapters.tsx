@@ -110,6 +110,12 @@ export function Hall() {
   );
 }
 const curve = timelineCurve(60, 100);
+const milestoneDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
   return (
     <section className="chapter" id="timeline" aria-label={chapters.timeline}>
@@ -132,15 +138,13 @@ export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
                   aria-hidden="true"
                 >
                   <path d={curve} vectorEffect="non-scaling-stroke" />
-                  {index === 0 && (
-                    <path
-                      d={curve}
-                      className={timeline.trace}
-                      data-timeline-trace
-                      pathLength="1"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  )}
+                  <path
+                    d={curve}
+                    className={timeline.trace}
+                    data-timeline-trace
+                    pathLength="1"
+                    vectorEffect="non-scaling-stroke"
+                  />
                 </svg>
                 <span
                   className={timeline.marker}
@@ -151,7 +155,19 @@ export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
                 </span>
                 <div className={timeline.copy}>
                   <h3>{milestone.name}</h3>
-                  <p className={timeline.status}>{milestone.status}</p>
+                  <p className={timeline.status}>
+                    <time dateTime={milestone.dates.start}>
+                      {milestoneDate.format(new Date(milestone.dates.start))}
+                    </time>
+                    {milestone.dates.end && (
+                      <>
+                        {" – "}
+                        <time dateTime={milestone.dates.end}>
+                          {milestoneDate.format(new Date(milestone.dates.end))}
+                        </time>
+                      </>
+                    )}
+                  </p>
                   <p>{milestone.description}</p>
                 </div>
                 {art && (

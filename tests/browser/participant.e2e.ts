@@ -516,7 +516,7 @@ test("the phone Hall animates its story and reverses the book as you scroll back
   await expect(book).toHaveAttribute("data-frame", /^1[3-5][0-9]$/);
 });
 
-test("the timeline trace and smoke stop at registration on both layouts", async ({
+test("the timeline light traces the curve forward and back on both layouts", async ({
   page,
 }) => {
   for (const width of [1440, 390]) {
@@ -527,41 +527,34 @@ test("the timeline trace and smoke stop at registration on both layouts", async 
     });
     const route = page.locator("[data-timeline-route]");
     const light = route.locator("[data-timeline-light]");
-    const trace = route.locator("[data-timeline-trace]");
-    const markers = route.locator("[data-timeline-marker]");
-    const litMarkers = route.locator("[data-timeline-marker][data-lit]");
-    const smoke = route.locator("[data-timeline-smoke] [data-smoke-puff]");
-    await expect(trace).toHaveCount(1);
+    const firstTrace = route.locator("[data-timeline-trace]").first();
     await expect
-      .poll(() => trace.evaluate((path) => path.style.strokeDashoffset))
+      .poll(() => firstTrace.evaluate((path) => path.style.strokeDashoffset))
       .not.toBe("");
 
     const scrollToProgress = (progress: number) =>
       route.evaluate((element, amount) => {
-        const marker = element.querySelector("[data-timeline-marker]");
-        if (!marker) throw new Error("Registration marker is missing");
-        const stop = marker.getBoundingClientRect();
-        const start =
-          window.scrollY +
-          element.getBoundingClientRect().top -
-          window.innerHeight * 0.75;
-        const end =
-          window.scrollY +
-          stop.top +
-          stop.height / 2 -
-          window.innerHeight * 0.48;
+        const { top, height } = element.getBoundingClientRect();
+        const start = window.scrollY + top - window.innerHeight * 0.75;
         window.scrollTo({
-          top: start + (end - start) * amount,
+          top: start + (height + window.innerHeight * 0.27) * amount,
           behavior: "instant",
         });
       }, progress);
 
+    const litMarkers = route.locator("[data-timeline-marker][data-lit]");
     await expect(async () => {
-      await scrollToProgress(0.95);
-      await expect(light).toBeVisible({ timeout: 500 });
+      await scrollToProgress(0.32);
+      await expect(litMarkers).toHaveCount(2, { timeout: 500 });
     }).toPass();
+    await expect(light).toBeVisible();
     await expect(light).toHaveCSS("border-radius", "50%");
-    await expect(trace).toHaveCSS("stroke", "rgb(128, 190, 255)");
+    await expect(firstTrace).toHaveCSS("stroke-dashoffset", "0px");
+    await expect(firstTrace).toHaveCSS("stroke", "rgb(128, 190, 255)");
+
+    await scrollToProgress(0.1015);
+    await expect(litMarkers).toHaveCount(1);
+    const smoke = route.locator("[data-timeline-smoke] [data-smoke-puff]");
     await expect(smoke.first()).toHaveCSS("mask-image", /wand-smoke\.webp/);
     await expect
       .poll(() =>
@@ -577,20 +570,16 @@ test("the timeline trace and smoke stop at registration on both layouts", async 
           );
         }),
       )
-      .toBeLessThan(14);
+      .toBeLessThan(5);
 
-    await scrollToProgress(2.4);
+    const firstPuff = await smoke.first().elementHandle();
+    await expect
+      .poll(() => firstPuff.evaluate((puff) => puff.isConnected))
+      .toBe(false);
+    await expect(smoke.first()).toBeVisible();
+    await scrollToProgress(1.15);
     await expect(light).toBeHidden();
     await expect(smoke).toHaveCount(0);
-    await expect(litMarkers).toHaveCount(1);
-    await expect(markers.first()).toHaveAttribute("data-lit", "");
-    await expect(markers.nth(1)).not.toHaveAttribute("data-lit", "");
-    await expect(trace).toHaveCSS("stroke-dashoffset", "0.5px");
-
-    await scrollToProgress(0.5);
-    await expect(light).toBeVisible();
-    await expect(litMarkers).toHaveCount(0);
-    await expect(smoke.first()).toBeVisible();
   }
 });
 
@@ -841,19 +830,21 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   const registrationOpening = milestones.getByRole("listitem").filter({
     has: page.getByRole("heading", { name: "Registration Opens" }),
   });
-  await expect(
-    registrationOpening.getByText("Starting soon", { exact: true }),
-  ).toBeVisible();
   await expect(registrationOpening).toHaveCSS("opacity", "1");
   await expect(milestones.getByRole("listitem").nth(1)).toHaveCSS(
     "opacity",
-    "0.6",
+    "1",
   );
-  await expect(milestones.locator("time")).toHaveCount(0);
-  await expect(
-    milestones.getByText("Dates will be revealed soon.", { exact: true }),
-  ).toHaveCount(4);
-  await expect(milestones.locator("[data-timeline-trace]")).toHaveCount(1);
+  await expect(milestones.locator("time")).toHaveText([
+    "5 January 2027",
+    "31 January 2027",
+    "15 March 2027",
+    "10 March 2027",
+    "24 June 2027",
+    "24 July 2027",
+    "25 July 2027",
+  ]);
+  await expect(milestones.locator("[data-timeline-trace]")).toHaveCount(5);
   await expect(timeline.locator("[data-timeline-light]")).toBeHidden();
   const prize = page.getByRole("button", { name: /^First place/ });
   await prize.click();
@@ -893,6 +884,13 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   await expect(
     tracks.getByText("Problem statements will be published soon."),
   ).toBeVisible();
+  const announcement = page.locator(".event-announcement");
+  await expect(
+    announcement.getByText("Registrations starting soon", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    announcement.getByRole("link", { name: /Join Discord/ }),
+  ).toHaveAttribute("href", "https://discord.gg/aUFb7Cg8s");
   const footer = page.getByRole("contentinfo");
   const organizer = footer.locator("p").filter({
     hasText: "Institute of Engineering & Management, Kolkata",

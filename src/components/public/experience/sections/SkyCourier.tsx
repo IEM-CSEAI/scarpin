@@ -53,6 +53,19 @@ export function SkyCourier() {
           ))}
         </g>
 
+        <g className={s.glitter} data-broom-glitter>
+          {Array.from({ length: 12 }, (_, i) => (
+            <circle
+              key={i}
+              cx={204 + ((i * 11) % 38)}
+              cy={69 + ((i * 7) % 14)}
+              r={i % 3 === 0 ? 1.4 : 0.8}
+              className={s.fleck}
+              style={{ animationDelay: `-${i * 0.17}s` }}
+            />
+          ))}
+        </g>
+
         {/* Engraved nib, hand grip and split vanes */}
         <path
           fill="url(#brass)"
