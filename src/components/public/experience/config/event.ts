@@ -22,7 +22,7 @@ export const event = {
     Instagram: "https://www.instagram.com/innofusionindia/",
     LinkedIn: "https://www.linkedin.com/company/innofusionindia/",
     TwitterX: "https://x.com/InnoFusionIndia",
-    Discord: "https://discord.gg/UhjCnh9R5U",
+    Discord: "https://discord.gg/aUFb7Cg8s",
     Facebook: "",
   },
   editions: {
