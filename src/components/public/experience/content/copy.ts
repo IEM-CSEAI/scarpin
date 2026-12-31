@@ -121,7 +121,7 @@ export const questions = [
   ],
   [
     "What is the theme of this hackathon?",
-    "This is an open innovation based hackathon. Hackers will define their own problem statements and solutions.",
+    "The hackathon features a structured, problem-statement-based format where participants build products addressing real-world challenges curated by our organizing team. Additionally, an Open Innovation track is available for teams wishing to define their own problem statements and solutions.",
   ],
   [
     "Where will the grand finale be held?",
