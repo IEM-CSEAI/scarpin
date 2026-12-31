@@ -7,8 +7,8 @@ import {
 } from "@/components/public/experience/components/Common";
 import { branding, event } from "@/components/public/experience/config/event";
 import { Familiar } from "./Familiar";
-import { getQuestions } from "@/components/public/experience/content/copy";
-export function FAQ({ registrationOpen }: { registrationOpen: boolean }) {
+import { questions } from "@/components/public/experience/content/copy";
+export function FAQ() {
   const [selected, set] = useState(-1);
   return (
     <section id="faq" className="chapter">
@@ -31,7 +31,7 @@ export function FAQ({ registrationOpen }: { registrationOpen: boolean }) {
           />
         </div>
         <div>
-          {getQuestions(registrationOpen).map(([q, a], i) => (
+          {questions.map(([q, a], i) => (
             <div className="question" key={q}>
               <h3>
                 <button
@@ -112,8 +112,13 @@ export function Archives() {
           <div>
             <h3>Organized by</h3>
             <Logo name="university" /> <Logo name="organizer" />
-            <p>University of Engineering and Management, Kolkata</p>
-            <p>Institute of Engineering &amp; Management, Kolkata</p>
+            <p>
+              <span className="organizer-name">
+                Institute of Engineering &amp; Management, Kolkata
+              </span>
+              <br />
+              (School of University of Engineering and Management, Kolkata)
+            </p>
             <div id="sponsors">
               <h3>Sponsors</h3>
               {branding.sponsor ? (
@@ -125,8 +130,12 @@ export function Archives() {
           </div>
           <div id="team">
             <h3>Team contacts</h3>
-            {event.contacts.map((name) => (
-              <p key={name}>{name}</p>
+            {event.contacts.map(({ name, phone }) => (
+              <p key={name}>
+                <span>{name}</span>
+                {" – "}
+                <a href={`tel:+91${phone}`}>{phone}</a>
+              </p>
             ))}
           </div>
           <div>
@@ -142,7 +151,7 @@ export function Archives() {
           </div>
         </div>
         <div className="end">
-          © {new Date().getUTCFullYear()} InnoFusion 4.0. All rights reserved.
+          © 2027 InnoFusion 4.0. All rights reserved.
           <small>The magic never ends.</small>
         </div>
       </div>

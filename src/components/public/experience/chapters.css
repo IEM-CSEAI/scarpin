@@ -298,6 +298,10 @@
   margin: 12px 0;
   list-style: none;
 }
+:where(.event-experience) .organizer-name {
+  white-space: nowrap;
+  font-size: min(1em, 3.65vw);
+}
 :where(.event-experience) .columns li > * {
   display: flex;
   gap: 12px;

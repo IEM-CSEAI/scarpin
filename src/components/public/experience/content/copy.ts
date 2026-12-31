@@ -98,39 +98,61 @@ export const tracks = [
   },
 ] as const;
 
-export const getQuestions = (registrationOpen: boolean) => [
+export const questions = [
   [
-    "Who can participate in InnoFusion 4.0?",
-    "Eligibility details are awaiting confirmation.",
+    "Who can participate?",
+    "Current students from any college or university can participate.",
   ],
   [
-    "How do I register for the event?",
-    registrationOpen
-      ? "Use Register to complete event registration on the partner platform. Then return here to browse challenges and use your portal account to form a team and submit your idea."
-      : "Registration is starting soon. Check this page for the opening announcement.",
+    "What is the maximum/minimum team size?",
+    "Teams can range in size from 1 to 4 participants.",
   ],
   [
-    "Is participation individual or team-based?",
-    "Teams can have up to four members, including the team leader.",
+    "Are cross-institutional teams allowed?",
+    "Yes! Cross-institutional teams are absolutely welcome. Form your squad with warriors from different colleges and universities.",
   ],
   [
-    "What are the available tracks?",
-    `${tracks.map((track) => track.title).join(" · ")}.${registrationOpen ? " Browse the challenge catalogue for published problem statements." : ""}`,
+    "Can I participate solo?",
+    "While we encourage teamwork, if you prefer to participate solo, you're welcome to do so.",
   ],
   [
-    "Is there a registration fee?",
-    "Registration fees have yet to be confirmed.",
+    "What is the participation fee?",
+    "InnoFusion Hackathon is absolutely free to register. No participation fee is required.",
   ],
   [
-    "What should participants bring?",
-    "The packing list will be announced here.",
+    "What is the theme of this hackathon?",
+    "The hackathon features a structured, problem-statement-based format where participants build products addressing real-world challenges curated by our organizing team. Additionally, an Open Innovation track is available for teams wishing to define their own problem statements and solutions.",
   ],
   [
-    "How will the winners be selected?",
-    "Judging criteria are awaiting confirmation.",
+    "Where will the grand finale be held?",
+    "The grand finale will be held at University Of Engineering and Management, University Area, Action Area III, New Town, Kolkata - 700160.",
   ],
   [
-    "Where will the event take place?",
-    "University of Engineering and Management (UEM), New Town, Kolkata. Open Directions in the venue section for the Google Maps location.",
+    "Can I participate remotely?",
+    "The idea submission round is conducted online, allowing remote participation. However, please note that the grand finale will be held offline.",
   ],
-];
+  [
+    "Will accommodation be provided during the hackathon?",
+    "Accommodation will be provided in the university campus during the hackathon. More details will be communicated to the finalists.",
+  ],
+  [
+    "Do we need to bring our own food?",
+    "If you prefer to, you can bring your own food, but we'll also be providing food and beverages.",
+  ],
+  [
+    "Are we allowed to leave the campus before conclusion?",
+    "Participants are required to stay on campus until the conclusion of the hackathon. Leaving early will result in disqualification, as midway evaluations will be there.",
+  ],
+  [
+    "If we have more queries, where should we reach out?",
+    "You can reach us at our official email or through our social media handles. Our team is always ready to help fellow warriors!",
+  ],
+  [
+    "Is vibe coding allowed?",
+    "Yes as far as you can code and you pass the vibe check.",
+  ],
+  [
+    "Is committing before hacking time allowed ?",
+    "Any commits or builds before the hacking time will lead to disqualification after discussing with the faculty, external judges and mentors.",
+  ],
+] as const;

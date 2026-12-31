@@ -2,9 +2,8 @@ type Milestone = {
   id: string;
   name: string;
   description: string;
-  dates?: { start: string; end?: string };
   art?: string;
-  status?: string;
+  status: string;
 };
 
 export const getMilestones = (
@@ -15,7 +14,7 @@ export const getMilestones = (
     name: "Registration Opens",
     description: registrationOpen
       ? "Register for InnoFusion 4.0 through the event’s registration partner."
-      : "The registration opening and partner link will be announced here.",
+      : "The registration date and partner link will be revealed soon.",
     status: registrationOpen ? "Open" : "Starting soon",
     art: "time0.webp",
   },
@@ -24,19 +23,20 @@ export const getMilestones = (
     name: "Idea Submission",
     description:
       "Form a team of up to four, choose a challenge from the catalogue, and submit your idea on the InnoFusion portal.",
-    dates: { start: "2027-04-03", end: "2027-05-15" },
+    status: "Dates will be revealed soon.",
   },
   {
     id: "registration-closes",
     name: "Registration Closes",
-    description: "The registration deadline will be announced.",
+    description: "Complete your registration before the deadline.",
+    status: "Dates will be revealed soon.",
   },
   {
     id: "idea-submission-results",
     name: "Idea Submission Results",
     description:
       "Teams selected for the final in-person hackathon are announced.",
-    dates: { start: "2027-06-27" },
+    status: "Dates will be revealed soon.",
     art: "time2.webp",
   },
   {
@@ -44,6 +44,7 @@ export const getMilestones = (
     name: "In-Person Hackathon",
     description:
       "Spend 30 hours building and testing a prototype at UEM Kolkata, then present your project to the judges.",
+    status: "Dates will be revealed soon.",
     art: "time1.webp",
   },
 ];

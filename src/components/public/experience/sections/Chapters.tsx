@@ -110,13 +110,6 @@ export function Hall() {
   );
 }
 const curve = timelineCurve(60, 100);
-const milestoneDate = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
   return (
     <section className="chapter" id="timeline" aria-label={chapters.timeline}>
@@ -129,7 +122,6 @@ export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
             const art = milestone.art
               ? `/innofusion/experience/art/${milestone.art}`
               : null;
-            const { dates } = milestone;
             return (
               <li key={milestone.id} className={timeline.step}>
                 <svg
@@ -140,13 +132,15 @@ export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
                   aria-hidden="true"
                 >
                   <path d={curve} vectorEffect="non-scaling-stroke" />
-                  <path
-                    d={curve}
-                    className={timeline.trace}
-                    data-timeline-trace
-                    pathLength="1"
-                    vectorEffect="non-scaling-stroke"
-                  />
+                  {index === 0 && (
+                    <path
+                      d={curve}
+                      className={timeline.trace}
+                      data-timeline-trace
+                      pathLength="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )}
                 </svg>
                 <span
                   className={timeline.marker}
@@ -157,24 +151,7 @@ export function Timeline({ registrationOpen }: { registrationOpen: boolean }) {
                 </span>
                 <div className={timeline.copy}>
                   <h3>{milestone.name}</h3>
-                  {milestone.status && (
-                    <p className={timeline.date}>{milestone.status}</p>
-                  )}
-                  {dates && (
-                    <p className={timeline.date}>
-                      <time dateTime={dates.start}>
-                        {milestoneDate.format(new Date(dates.start))}
-                      </time>
-                      {dates.end && (
-                        <>
-                          {" – "}
-                          <time dateTime={dates.end}>
-                            {milestoneDate.format(new Date(dates.end))}
-                          </time>
-                        </>
-                      )}
-                    </p>
-                  )}
+                  <p className={timeline.status}>{milestone.status}</p>
                   <p>{milestone.description}</p>
                 </div>
                 {art && (

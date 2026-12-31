@@ -189,6 +189,7 @@ export function Tracks({ registrationOpen }: { registrationOpen: boolean }) {
             ? "Explore each discipline and browse the published challenges."
             : "Explore the seven hackathon disciplines."}
         </p>
+        {!registrationOpen && <p>Problem statements will be published soon.</p>}
       </div>
       <div
         ref={exhibit}

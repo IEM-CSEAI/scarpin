@@ -20,6 +20,10 @@
   position: relative;
 }
 
+.step + .step {
+  opacity: 0.6;
+}
+
 .thread,
 .marker {
   position: absolute;
@@ -43,6 +47,8 @@
 
 .thread .trace {
   color: #80beff;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
 }
 
 .smoke {
@@ -110,15 +116,11 @@
   max-width: 40ch;
 }
 
-.date {
+.status {
   margin-bottom: 0.45rem;
   color: #f0ca8d;
   font-size: 0.93rem;
   font-weight: 600;
-}
-
-.date time {
-  white-space: nowrap;
 }
 
 .art {
