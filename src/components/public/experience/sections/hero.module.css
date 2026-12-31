@@ -943,6 +943,9 @@
 .tagline span {
   display: block;
   margin-bottom: 4px;
+  font-size: clamp(18px, 3svh, 28px);
+  font-weight: 650;
+  line-height: 1.2;
 }
 .tagline strong {
   display: block;
