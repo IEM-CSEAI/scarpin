@@ -870,11 +870,13 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
     tracks.getByText("Problem statements will be published soon."),
   ).toBeVisible();
   const footer = page.getByRole("contentinfo");
-  await expect(
-    footer.getByText(
-      "Institute of Engineering & Management, Kolkata (School of University of Engineering and Management, Kolkata)",
-    ),
-  ).toBeVisible();
+  const organizer = footer.locator("p").filter({
+    hasText: "Institute of Engineering & Management, Kolkata",
+  });
+  await expect(organizer).toBeVisible();
+  expect(await organizer.innerText()).toBe(
+    "Institute of Engineering & Management, Kolkata\n(School of University of Engineering and Management, Kolkata)",
+  );
   const contacts = footer.locator("#team");
   for (const [name, phone] of [
     ["Srija Majumdar", "9875662755"],

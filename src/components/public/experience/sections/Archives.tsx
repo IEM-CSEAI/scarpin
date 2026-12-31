@@ -113,8 +113,11 @@ export function Archives() {
             <h3>Organized by</h3>
             <Logo name="university" /> <Logo name="organizer" />
             <p>
-              Institute of Engineering &amp; Management, Kolkata (School of
-              University of Engineering and Management, Kolkata)
+              <span className="organizer-name">
+                Institute of Engineering &amp; Management, Kolkata
+              </span>
+              <br />
+              (School of University of Engineering and Management, Kolkata)
             </p>
             <div id="sponsors">
               <h3>Sponsors</h3>
