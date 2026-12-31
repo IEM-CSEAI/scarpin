@@ -1,3 +1,5 @@
+export const registrationStart = "2027-01-05";
+
 type Milestone = {
   id: string;
   name: string;
@@ -15,7 +17,7 @@ export const getMilestones = (
     description: registrationOpen
       ? "Register for InnoFusion 4.0 through the event’s registration partner."
       : "Registration opens on 5 January 2027. The partner link will be published here.",
-    dates: { start: "2027-01-05" },
+    dates: { start: registrationStart },
     art: "time0.webp",
   },
   {

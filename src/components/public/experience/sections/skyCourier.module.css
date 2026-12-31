@@ -1,11 +1,10 @@
 .flight {
   position: absolute;
-  z-index: 5;
+  z-index: 6;
   top: 32%;
   left: 74%;
   width: clamp(132px, 13vw, 260px);
   pointer-events: none;
-  opacity: var(--details);
   visibility: var(--details-visible, hidden);
   transform: translate3d(
       calc((1 - var(--compose)) * 26vw - var(--push, 0) * 27vw),

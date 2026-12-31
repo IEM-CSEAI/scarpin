@@ -408,7 +408,7 @@ test("the hero keeps its vertical framing while the wordmark and details settle"
   const hero = page.locator("#home");
   await expect(hero).toHaveAttribute("data-quality", "portrait");
 
-  async function pose(progress: number) {
+  async function pose(progress: number, detailsOpacity: string | RegExp) {
     await hero.evaluate((element, progress) => {
       const stage = element.querySelector<HTMLElement>("[data-hero-stage]");
       if (!stage) throw new Error("The hero stage is missing");
@@ -418,7 +418,7 @@ test("the hero keeps its vertical framing while the wordmark and details settle"
     await expect(hero).not.toHaveAttribute("data-paused", "");
     await expect(hero.locator("[data-hero-copy]").first()).toHaveCSS(
       "opacity",
-      progress ? "1" : "0",
+      detailsOpacity,
     );
     return hero.evaluate((element) => {
       const stage = element.querySelector("[data-hero-stage]");
@@ -438,8 +438,23 @@ test("the hero keeps its vertical framing while the wordmark and details settle"
     });
   }
 
-  const start = await pose(0);
-  const end = await pose(0.285);
+  const start = await pose(0, "0");
+  const opening = hero.locator("[data-hero-opening]");
+  await expect(opening.getByText("30 hours", { exact: true })).toBeInViewport();
+  await expect(
+    opening.getByText("India’s Premier Software and Hardware Hackathon"),
+  ).toBeInViewport();
+  await expect(
+    opening.getByRole("link", { name: "Join Discord" }),
+  ).toBeInViewport();
+  await expect(
+    opening.getByText("Registration starting soon"),
+  ).toBeInViewport();
+  await pose(0.17, /^0\.\d*[1-9]\d*$/);
+  const courier = hero.locator("[data-hero-courier]");
+  await expect(courier).toBeVisible();
+  await expect(courier).toHaveCSS("opacity", "1");
+  const end = await pose(0.285, "1");
   expect(end.top).toBeCloseTo(start.top);
   expect(end.y).toBeCloseTo(start.y);
   expect(end.titleCenter).toBeCloseTo(start.titleCenter, 0);
@@ -478,6 +493,13 @@ test("the phone Hall animates its story and reverses the book as you scroll back
   await expect(artwork).toHaveCSS("animation-name", "none");
   await expect(artwork).toHaveCSS("translate", "none");
   await page.evaluate(() => document.fonts.ready);
+  await hall.evaluate((section) => {
+    const boundary = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: boundary - 16, behavior: "instant" });
+  });
+  const crossing = page.locator("[data-interior]");
+  await expect(crossing).toHaveCSS("opacity", "1");
+  await expect(crossing).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
   let anchoredTop: number | undefined;
   const depths: number[] = [];
   for (const progress of [0.02, 0.07, 0.1, 0.14, 0.19, 0.24, 0.34, 0.5]) {
@@ -503,16 +525,20 @@ test("the phone Hall animates its story and reverses the book as you scroll back
   await expect(heading).toHaveCSS("opacity", "0");
   await scrollHall(0.34);
   await expect(heading).toHaveCSS("opacity", "1");
-  await scrollHall(0.5);
+  await scrollHall(0.58);
   await expect(book).toHaveAttribute("data-frame", /^1[3-5][0-9]$/);
-  await scrollHall(0.65);
+  await scrollHall(0.75);
   await expect(reading.locator("article > p").last()).toHaveCSS("opacity", "1");
   await scrollHall(0.97);
   await expect(book).toHaveAttribute("data-frame", "240");
-  await expect(hall.getByText("Let imagination")).toBeVisible();
+  await expect(hall.getByText("Let imagination")).toHaveCount(0);
+  await scrollHall(1);
+  await expect(
+    page.getByRole("heading", { name: "The Seven Magical Disciplines" }),
+  ).toBeInViewport({ ratio: 0.3 });
   await scrollHall(0.34);
   await expect(heading).toHaveCSS("opacity", "1");
-  await scrollHall(0.5);
+  await scrollHall(0.58);
   await expect(book).toHaveAttribute("data-frame", /^1[3-5][0-9]$/);
 });
 
@@ -598,6 +624,19 @@ test("the wand tracks the pointer and gives way to modal controls", async ({
   }).toPass();
   await expect(explore).toHaveCSS("cursor", "none");
   await expect(wand.locator("span").last()).toHaveCSS("border-radius", "50%");
+  const sound = page.locator(".theme-music-toggle");
+  await sound.hover();
+  await expect(wand).toBeVisible();
+  expect(
+    await wand.evaluate((element) => {
+      const music = document.querySelector(".theme-music");
+      return (
+        music !== null &&
+        Number(getComputedStyle(element).zIndex) >
+          Number(getComputedStyle(music).zIndex)
+      );
+    }),
+  ).toBe(true);
   const smoke = page.locator("[data-wand-smoke] [data-smoke-puff]");
   const { x, y } = await explore.evaluate((element) => {
     const { x, y } = element.getBoundingClientRect();
@@ -622,6 +661,58 @@ test("the wand tracks the pointer and gives way to modal controls", async ({
   await expect(wand).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(wand).toBeHidden();
+});
+
+test("theme music retries on first scroll and stays paused after the sound toggle is used", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    let activated = false;
+    const activate = () => {
+      activated = true;
+    };
+    window.addEventListener("keydown", activate, { capture: true, once: true });
+    window.addEventListener("click", activate, { capture: true, once: true });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this instanceof HTMLAudioElement) {
+        const root = document.documentElement;
+        root.dataset.audioAttempts = String(
+          Number(root.dataset.audioAttempts ?? 0) + 1,
+        );
+        if (!activated) {
+          return Promise.reject(
+            new DOMException("Autoplay blocked", "NotAllowedError"),
+          );
+        }
+      }
+      return play.call(this);
+    };
+  });
+  await page.goto("/");
+  const documentElement = page.locator("html");
+  const playMusic = page.getByRole("button", { name: "Play theme music" });
+  const pauseMusic = page.getByRole("button", { name: "Pause theme music" });
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "1");
+  await expect(playMusic).toBeVisible();
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 180);
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "2");
+  await expect(playMusic).toBeVisible();
+
+  await page.keyboard.press("PageDown");
+  await expect(pauseMusic).toBeVisible();
+  await pauseMusic.click();
+  await expect(playMusic).toBeVisible();
+  await page.mouse.wheel(0, 180);
+  await page.keyboard.press("PageDown");
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "3");
+  await expect(playMusic).toBeVisible();
+
+  await playMusic.click();
+  await expect(pauseMusic).toBeVisible();
+  await expect(documentElement).toHaveAttribute("data-audio-attempts", "4");
 });
 
 test("the visible disciplines automatically rotate through all seven in order", async ({
@@ -776,6 +867,11 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
     page.getByRole("heading", { name: "InnoFusion 4.0", level: 1 }),
   ).toBeVisible();
   await expect(page.locator("#home")).toHaveAttribute("data-loaded", "true");
+  const opening = page.locator("[data-hero-opening]");
+  await expect(opening.getByText("Registration starting soon")).toBeVisible();
+  await expect(
+    opening.getByRole("link", { name: "Join Discord" }),
+  ).toHaveAttribute("href", "https://discord.gg/aUFb7Cg8s");
   const menu = page
     .getByRole("banner")
     .getByRole("button", { name: /^Menu\b/ });
@@ -884,13 +980,6 @@ test("mobile reduced-motion visitors can use the main landing interactions", asy
   await expect(
     tracks.getByText("Problem statements will be published soon."),
   ).toBeVisible();
-  const announcement = page.locator(".event-announcement");
-  await expect(
-    announcement.getByText("Registrations starting soon", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    announcement.getByRole("link", { name: /Join Discord/ }),
-  ).toHaveAttribute("href", "https://discord.gg/aUFb7Cg8s");
   const footer = page.getByRole("contentinfo");
   const organizer = footer.locator("p").filter({
     hasText: "Institute of Engineering & Management, Kolkata",

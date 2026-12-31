@@ -94,7 +94,6 @@ function mountChapters(experience: HTMLElement) {
       first: channel("--first", ".bookSpace, article > p:first-of-type"),
       second: channel("--second", "article > p + p, .facts"),
       pan: channel("--pan", ".reading article"),
-      imagination: channel("--imagination", ".nextChapter"),
     };
     const keys = Object.keys(channels) as (keyof typeof channels)[];
     const removeDepth = mountDepth(experience);
@@ -113,7 +112,6 @@ function mountChapters(experience: HTMLElement) {
       hall.toggleAttribute("data-reading", scene.second > 0);
       for (const key of keys) channels[key].set(scene[key]);
       hall.toggleAttribute("data-chapter", scene.chapter > 0);
-      hall.toggleAttribute("data-next", scene.imagination > 0);
       book.seek(scene.book);
     };
     const hallTrigger = ScrollTrigger.create({
@@ -156,7 +154,6 @@ function mountChapters(experience: HTMLElement) {
       hall.removeAttribute("data-reading");
       hall.removeAttribute("data-lit");
       hall.removeAttribute("data-chapter");
-      hall.removeAttribute("data-next");
       for (const key of keys) channels[key].clear();
     };
   });

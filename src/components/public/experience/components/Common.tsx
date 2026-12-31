@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import type { EventRegistration } from "@/lib/event-registration";
 import {
   branding,
-  event,
   chapters,
   navigation,
 } from "@/components/public/experience/config/event";
@@ -176,19 +175,6 @@ export function Navigation({
       <a className="skip" href="#about">
         Skip animation
       </a>
-      <div className="event-announcement">
-        <span>
-          {registration ? "Registrations open" : "Registrations starting soon"}
-        </span>
-        <a
-          className="discord-button"
-          href={event.social.Discord}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Join Discord <span aria-hidden="true">↗</span>
-        </a>
-      </div>
       <header className="site-header">
         <a
           className="header-logos"

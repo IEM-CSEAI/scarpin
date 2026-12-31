@@ -100,11 +100,6 @@ export function Hall() {
             />
           ))}
         </div>
-        <div className="nextChapter" data-caption="imagination">
-          <span>The journey continues</span>
-          Let imagination <br />
-          take form.
-        </div>
       </div>
     </section>
   );

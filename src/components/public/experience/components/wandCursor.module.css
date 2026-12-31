@@ -1,7 +1,7 @@
 .cursor {
   position: fixed;
   inset: 0 auto auto 0;
-  z-index: 9998;
+  z-index: 10004;
   width: 1px;
   height: 1px;
   visibility: hidden;
@@ -11,7 +11,7 @@
 .smoke {
   position: fixed;
   inset: 0;
-  z-index: 9997;
+  z-index: 10003;
   visibility: hidden;
   pointer-events: none;
   --smoke-light: #d7bcff;

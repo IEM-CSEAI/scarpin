@@ -197,12 +197,20 @@
 :where(.event-experience) .choices [aria-pressed="true"] span {
   color: var(--gold);
 }
+:where(.event-experience) #tracks {
+  padding-top: clamp(36px, 6svh, 72px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.event-experience) #tracks {
+    margin-top: calc(-1 * clamp(68px, 15svh, 135px));
+  }
+}
 :where(.event-experience) #tracks .heading {
   margin-bottom: clamp(16px, 2.5vw, 44px);
 }
 @media (min-width: 971px) {
   :where(.event-experience) #tracks {
-    padding-block: clamp(100px, 12svh, 155px) 7svh;
+    padding-bottom: 7svh;
   }
   :where(.event-experience) #tracks .heading h2 {
     margin-top: 12px;
@@ -1241,13 +1249,6 @@
     }
     :where(.event-experience) .chapterIntro {
       top: 69%;
-    }
-    :where(.event-experience) .nextChapter {
-      top: 69%;
-    }
-    :where(.event-experience) #tracks {
-      margin-top: -8svh;
-      padding-top: clamp(48px, 8svh, 70px);
     }
   }
   @media (max-height: 500px) and (orientation: landscape) {
