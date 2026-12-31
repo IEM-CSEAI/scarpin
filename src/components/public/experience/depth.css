@@ -1209,7 +1209,9 @@
     :where(.event-experience) .bookSpace {
       width: min(90%, 360px, 40svh);
       margin: 0 auto;
-      transform: translateY(calc(14svh * var(--chapter, 0)));
+      animation: none;
+      translate: none;
+      transform: none;
     }
     :where(.event-experience) .reading {
       margin: 0 auto;

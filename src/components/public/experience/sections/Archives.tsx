@@ -151,7 +151,7 @@ export function Archives() {
           </div>
         </div>
         <div className="end">
-          © {new Date().getUTCFullYear()} InnoFusion 4.0. All rights reserved.
+          © 2027 InnoFusion 4.0. All rights reserved.
           <small>The magic never ends.</small>
         </div>
       </div>
