@@ -1,11 +1,10 @@
 .flight {
   position: absolute;
-  z-index: 5;
+  z-index: 6;
   top: 32%;
   left: 74%;
   width: clamp(132px, 13vw, 260px);
   pointer-events: none;
-  opacity: var(--details);
   visibility: var(--details-visible, hidden);
   transform: translate3d(
       calc((1 - var(--compose)) * 26vw - var(--push, 0) * 27vw),
@@ -93,5 +92,43 @@
 @media (prefers-reduced-motion: reduce) {
   .flight {
     transform: none;
+  }
+}
+
+.glitter {
+  fill: #ffe3a3;
+  pointer-events: none;
+}
+.fleck {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glitterFall 1.8s linear infinite;
+}
+@keyframes glitterFall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  16% {
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, 94px) scale(0.15);
+  }
+}
+:global(#home[data-light-motion]) .fleck {
+  animation-play-state: running;
+}
+:global(#home[data-paused]) .fleck {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleck {
+    animation: none;
   }
 }

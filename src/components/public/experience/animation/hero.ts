@@ -1,4 +1,4 @@
-import { entranceSeconds, heroScene } from "./journey";
+import { entranceSeconds, heroHandoff, heroScene } from "./journey";
 import {
   entranceSource,
   heroSize,
@@ -349,15 +349,18 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   }
 
   const playhead = { progress: 0 };
+  let scrollProgress = 0;
   // On the lighter path update the layers that consume each value directly.
   // A transform update then leaves the rest of the sticky stage untouched.
   const title = stage.querySelector<HTMLElement>("h1")!;
+  const openingLayers = [
+    ...stage.querySelectorAll<HTMLElement>(
+      "[data-hero-opening], [data-hero-opening-shade], [data-hero-weather]",
+    ),
+  ];
   const shade = stage.querySelector<HTMLElement>("[data-hero-shade]")!;
   const courier = stage.querySelector<HTMLElement>("[data-hero-courier]")!;
-  const copy = [
-    ...stage.querySelectorAll<HTMLElement>("[data-hero-copy]"),
-    courier,
-  ];
+  const copy = [...stage.querySelectorAll<HTMLElement>("[data-hero-copy]")];
   const caption = stage.querySelector<HTMLElement>("[data-caption]")!;
   const cue = stage.querySelector<HTMLElement>('a[href="#discovery"]')!;
   const pass = stage.querySelector<HTMLElement>("[data-pass]")!;
@@ -365,7 +368,8 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   const layerTargets: Readonly<Record<string, readonly HTMLElement[]>> = {
     "--compose": [frame, title, shade, courier],
     "--approach": [frame],
-    "--intro": [title],
+    "--intro": openingLayers,
+    "--opening-visible": openingLayers,
     "--descent": [frame],
     "--landscape": [frame],
     "--beyond": [caption],
@@ -374,7 +378,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     "--interior": [interior],
     "--push": [frame, courier],
     "--details": copy,
-    "--details-visible": copy,
+    "--details-visible": [...copy, courier],
     "--cue": [cue],
     "--cue-visible": [cue],
   };
@@ -401,7 +405,10 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
 
   // The sticky stage supplies pinning. Every reveal shares this one playhead.
   function render() {
-    const scene = heroScene(playhead.progress);
+    const handoff = range(scrollProgress, heroHandoff.start, heroHandoff.end);
+    const sceneProgress =
+      playhead.progress + (scrollProgress - playhead.progress) * handoff;
+    const scene = heroScene(sceneProgress);
     const p = reduced.matches ? 1 : scene.reveal;
     const title = reduced.matches ? 1 : scene.title;
     const details = reduced.matches ? 1 : scene.details;
@@ -427,6 +434,7 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     setSceneStyle("--compose", compose);
     setSceneStyle("--approach", reduced.matches ? 0 : compose * (1 - pan));
     setSceneStyle("--intro", title);
+    setSceneStyle("--opening-visible", title > 0 ? "visible" : "hidden");
     setSceneStyle("--rim", reduced.matches ? 0 : compose * (1 - scene.details));
     setSceneStyle("--descent", pan);
     setSceneStyle("--landscape", landscape);
@@ -450,8 +458,8 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
     setSceneStyle("--castle", `${(-depth * 3.6).toFixed(4)}%`);
     setSceneStyle("--scale", 1 + 0.02 * depth);
   }
-  // Touch scrolling is already continuous. Smooth desktop wheel steps across
-  // the whole shot, with immediate sync for jumps and at the chapter edges.
+  // Smooth desktop wheel steps in the landscape. The Hall handoff must stay
+  // aligned with the sticky stages as the outgoing stage releases.
   const easeReveal = gsap.quickTo(playhead, "progress", {
     duration: 0.16,
     ease: "power2.out",
@@ -459,7 +467,8 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
   });
   function sync(trigger: ScrollTrigger) {
     easeReveal.tween.pause();
-    playhead.progress = trigger.progress;
+    scrollProgress = trigger.progress;
+    playhead.progress = scrollProgress;
     render();
   }
   function scroll(trigger: ScrollTrigger) {
@@ -475,11 +484,13 @@ export function mountHero(root: HTMLElement, playIntro: boolean) {
       reduced.matches ||
       !finePointer.matches ||
       !trigger.isActive ||
+      trigger.progress >= heroHandoff.end ||
       Math.abs(playhead.progress - trigger.progress) > 0.18
     ) {
       sync(trigger);
       return;
     }
+    scrollProgress = trigger.progress;
     easeReveal(trigger.progress, playhead.progress);
   }
   const timeline = ScrollTrigger.create({

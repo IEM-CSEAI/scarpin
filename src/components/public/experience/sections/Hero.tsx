@@ -8,6 +8,7 @@ import {
   Wordmark,
 } from "@/components/public/experience/components/Common";
 import { event } from "@/components/public/experience/config/event";
+import { registrationStart } from "@/components/public/experience/config/timeline";
 import { heroTrack } from "@/components/public/experience/animation/journey";
 import { mountHero } from "@/components/public/experience/animation/hero";
 import { heroFrame } from "@/components/public/experience/rendering/heroAssets";
@@ -168,13 +169,51 @@ export default function Hero({
             <i />
           </div>
         </div>
+        <div className={s.weather} data-hero-weather aria-hidden="true" />
         <div className={s.shade} data-hero-shade />
+        <div
+          className={s.openingShade}
+          data-hero-opening-shade
+          aria-hidden="true"
+        />
         <SkyCourier />
         <div className={s.pass} data-pass aria-hidden="true" />
         <div className={s.crossing} data-interior aria-hidden="true" />
-        <h1 className="wordmark">
-          <Wordmark priority />
-        </h1>
+        <div className={s.opening} data-hero-opening>
+          <small className={s.presenter}>UEM Kolkata presents</small>
+          <h1 className="wordmark">
+            <Wordmark priority />
+          </h1>
+          <p className={s.tagline}>
+            <span>30 hours</span>
+            <strong>India’s Premier Software and Hardware Hackathon</strong>
+          </p>
+          <div className={s.actions}>
+            <Register registration={registration} />
+            <a
+              className={s.discord}
+              href={event.social.Discord}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className={s.discordIcon} aria-hidden="true" />
+              Join Discord
+            </a>
+          </div>
+          {!registration && (
+            <p className={s.registration}>
+              Registration starting soon
+              <time dateTime={registrationStart}>
+                {new Intl.DateTimeFormat("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                }).format(new Date(registrationStart))}
+              </time>
+            </p>
+          )}
+        </div>
         <div className={s.dust} aria-hidden="true">
           {Array.from({ length: 18 }, (_, i) => (
             <i
@@ -186,20 +225,6 @@ export default function Hero({
               }}
             />
           ))}
-        </div>
-        <div className={s.invite} data-hero-copy>
-          <small>UEM Kolkata presents</small>
-          <p>
-            30-hour <strong>Software + Hardware Hackathon</strong>{" "}
-            <span>
-              where brilliant minds come together to transform ambitious ideas
-              into meaningful innovations.
-            </span>
-          </p>
-          <Register registration={registration} />
-          <a className="button" href="#about">
-            Explore the event <b aria-hidden="true">→</b>
-          </a>
         </div>
         <div className={s.meta} data-hero-copy>
           <span>{event.date}</span>

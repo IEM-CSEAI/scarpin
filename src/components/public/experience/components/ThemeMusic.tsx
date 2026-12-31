@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export function ThemeMusic() {
   const audio = useRef<HTMLAudioElement>(null);
+  const autoplay = useRef<AbortController>(null);
   const [playing, setPlaying] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -11,15 +12,43 @@ export function ThemeMusic() {
     const player = audio.current;
     if (!player) return;
 
+    const retries = new AbortController();
+    autoplay.current = retries;
+    const { signal } = retries;
+    const stopRetries = () => retries.abort();
+    const retryPlayback = (event: Event) => {
+      if (
+        !event.isTrusted ||
+        !player.paused ||
+        (event.target instanceof Element &&
+          event.target.closest(".theme-music"))
+      ) {
+        return;
+      }
+      void player.play().catch(() => {});
+    };
+
+    player.addEventListener("play", stopRetries, { signal });
+    player.addEventListener("error", stopRetries, { signal });
+    const options = { capture: true, passive: true, signal };
+    // A wheel gesture can retry playback but may not unlock it. Keep listening
+    // for input that can grant activation, such as a touch release or scroll key.
+    window.addEventListener("wheel", retryPlayback, { ...options, once: true });
+    window.addEventListener("touchend", retryPlayback, options);
+    window.addEventListener("keydown", retryPlayback, options);
+    window.addEventListener("click", retryPlayback, options);
     player.volume = 0.16;
-    // Audible autoplay depends on the browser's policy for this page.
     void player.play().catch(() => {});
-    return () => player.pause();
+    return () => {
+      stopRetries();
+      player.pause();
+    };
   }, []);
 
   function toggleMusic() {
     const player = audio.current;
     if (!player) return;
+    autoplay.current?.abort();
     if (player.paused) void player.play().catch(() => {});
     else player.pause();
   }

@@ -31,43 +31,20 @@
   visibility: hidden;
 }
 :where(.event-experience) #home[data-beyond] [data-caption],
-:where(.event-experience) #hall[data-chapter] .chapterIntro,
-:where(.event-experience) #hall[data-next] .nextChapter {
+:where(.event-experience) #hall[data-chapter] .chapterIntro {
   visibility: visible;
 }
-:where(.event-experience) .chapterIntro,
-:where(.event-experience) .nextChapter {
+:where(.event-experience) .chapterIntro {
   left: 42.64%;
   right: 6%;
-}
-:where(.event-experience) .chapterIntro {
   opacity: var(--chapter, 0);
   top: 64%;
-}
-:where(.event-experience) .nextChapter {
-  top: 52.22%;
-  font-size: clamp(40px, 5vw, 96px);
-  line-height: 1.028;
-  opacity: var(--imagination, 0);
-}
-:where(.event-experience) .nextChapter span {
-  display: block;
-  color: #c2a16e;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font:
-    500 10px / 16px Inter,
-    sans-serif;
-  margin-bottom: 20px;
 }
 @media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
   :where(.event-experience) [data-caption] {
     left: 6.25%;
     right: 6.25%;
     font-size: clamp(27px, 8vw, 52px);
-  }
-  :where(.event-experience) .nextChapter {
-    font-size: clamp(34px, 10vw, 64px);
   }
 }
 :where(.event-experience) .hall,
@@ -520,11 +497,7 @@
 :where(.event-experience) .bookSpace {
   opacity: var(--book-light, 1);
 }
-:where(.event-experience) .nextChapter {
-  text-shadow: 0 2px 16px #000;
-}
 @media (max-width: 740px), (max-aspect-ratio: 4 / 5) {
-  :where(.event-experience) .nextChapter,
   :where(.event-experience) .chapterIntro {
     top: 54%;
     text-align: center;
@@ -534,8 +507,8 @@
 :where(.event-experience) #hall[data-book-static] .bookSpace {
   opacity: 1;
 }
-:where(.event-experience) #hall[data-book-static][data-next] .hallContent {
-  visibility: hidden;
+:where(.event-experience) #hall[data-book-static] .hallContent {
+  opacity: calc(1 - var(--hall-exit, 0));
 }
 :where(.event-experience) .hall,
 :where(.event-experience) [data-interior] {
