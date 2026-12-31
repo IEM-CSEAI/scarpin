@@ -61,12 +61,13 @@ export function Hall() {
                 <Title name="hall" label="01 / Beyond the ordinary" />
                 <p>
                   <em>InnoFusion</em> is a 30-hour hackathon hosted by the
-                  University of Engineering and Management (UEM), Kolkata,
-                  bringing students from across the country together to devise
-                  innovative solutions for real-world problems. This event
-                  provides a collaborative space for students to showcase their
-                  skills, gain hands-on experience with new technologies, and
-                  create projects with societal impact.
+                  Institute of Engineering &amp; Management, Kolkata (School of
+                  University of Engineering and Management, Kolkata), bringing
+                  students from across the country together to devise innovative
+                  solutions for real-world problems. This event provides a
+                  collaborative space for students to showcase their skills,
+                  gain hands-on experience with new technologies, and create
+                  projects with societal impact.
                 </p>
                 <p>
                   Established in 2014 and located in New Town, Kolkata, UEM
