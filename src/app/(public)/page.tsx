@@ -27,9 +27,10 @@ import "@/components/public/experience/rooms.css";
 // Run while parsing a fresh home document, before any landing content can paint.
 const prepareArrival = `
 (() => {
+  const navigation = performance.getEntriesByType("navigation")[0];
   if (document.readyState !== "loading" || location.pathname !== "/" ||
       (location.hash && location.hash !== "#home") ||
-      performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
+      navigation?.type === "back_forward" || navigation?.type === "reload" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const connection = navigator.connection;
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return;
@@ -58,7 +59,7 @@ export default function HomePage() {
         <Timeline registrationOpen={registrationOpen} />
         <Rewards />
         <Grounds />
-        <FAQ registrationOpen={registrationOpen} />
+        <FAQ />
         <Registration registration={registration} />
       </main>
       <Archives />
