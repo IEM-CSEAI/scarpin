@@ -8,7 +8,7 @@ import { loadAuthEnv } from "../../lib/env";
 import { createApp } from "../../server/app";
 import { getAuth } from "../auth/config";
 
-const app = createApp();
+const app = createApp(undefined, { portalOpen: true });
 const createdTeam = z.strictObject({
   team_id: z.uuid(),
   invite_code: z.string().regex(/^[A-Za-z0-9_-]{32}$/),

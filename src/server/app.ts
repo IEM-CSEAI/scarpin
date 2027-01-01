@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { portalEntryPointsOpen } from "../lib/portal-access";
 import { reportException } from "../lib/sentry";
 import { adminRoutes } from "../modules/admin/routes";
 import { authRoutes } from "../modules/auth/routes";
@@ -11,10 +12,25 @@ import { healthChecks, probe } from "./health";
 import { type ApiEnv, observability } from "./middleware/observability";
 import { validate } from "./middleware/validate";
 
-export function createApp(checks = healthChecks) {
+export function createApp(
+  checks = healthChecks,
+  { portalOpen = portalEntryPointsOpen }: { portalOpen?: boolean } = {},
+) {
   const app = new Hono<ApiEnv>().basePath("/api");
 
   app.use("*", observability);
+  app.use("*", async (context, next) => {
+    if (
+      !portalOpen &&
+      /^\/api\/(?:auth|domains|problems|teams|submissions)(?:\/|$)/.test(
+        context.req.path,
+      )
+    ) {
+      context.header("Cache-Control", "no-store");
+      return apiError(context, 404, "NOT_FOUND", "API route not found.");
+    }
+    await next();
+  });
 
   app.notFound((context) =>
     apiError(context, 404, "NOT_FOUND", "API route not found."),

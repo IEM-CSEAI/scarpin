@@ -83,7 +83,7 @@ test.if(process.env.SCARPIN_EMAIL_TEST_SERVICES === "1")(
       });
       await verifyEmailRedrive(queue, url);
 
-      const app = createApp();
+      const app = createApp(undefined, { portalOpen: true });
       async function register(email: string) {
         const origin = new URL(env.APP_URL).origin;
         const response = await app.request(`${origin}/api/auth/sign-up`, {

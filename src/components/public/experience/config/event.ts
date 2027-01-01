@@ -1,5 +1,5 @@
 // Opening registration also requires a valid EVENT_REGISTRATION_URL.
-export const portalEntryPointsOpen = false;
+export { portalEntryPointsOpen } from "@/lib/portal-access";
 
 export const branding = {
   event: "/innofusion/figma/if-logo.png",

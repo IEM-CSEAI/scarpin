@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { test } from "./participant-fixtures";
+import { portalEntryPointsOpen } from "../../src/lib/portal-access";
 
 const fixture = readFileSync("src/modules/submissions/fixtures/clean.pdf");
 
@@ -26,6 +27,10 @@ async function trackArrivalMount(page: Page) {
 test("returning home and reloading skip the cinematic intro", async ({
   page,
 }) => {
+  test.skip(
+    !portalEntryPointsOpen,
+    "Participant pages are temporarily closed.",
+  );
   await page.route("**/rise.mp4", (route) => route.abort());
   await trackArrivalMount(page);
 
@@ -164,6 +169,7 @@ test("enabling motion defers landscape layers until the hero returns", async ({
   await expect(requestedLayers).toHaveCount(0);
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator("#timeline").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   await expect(hero).toHaveAttribute("data-paused", "");
   await expect(requestedLayers).toHaveCount(0);
@@ -186,6 +192,10 @@ test("enabling motion defers landscape layers until the hero returns", async ({
 test("returning home renders the arrival script without React script warnings", async ({
   page,
 }) => {
+  test.skip(
+    !portalEntryPointsOpen,
+    "Participant pages are temporarily closed.",
+  );
   const warnings: string[] = [];
   page.on("console", (message) => {
     if (/script tag|hydration|did not match/i.test(message.text()))
@@ -282,9 +292,10 @@ test("the loader reaches 100% before unlocking even when the movie stalls", asyn
   ).toBeVisible();
 });
 
-test("the registration notice has no actions and portal routes remain accessible", async ({
+test("the registration notice has no actions and direct participant routes are closed", async ({
   page,
 }) => {
+  test.skip(portalEntryPointsOpen, "Participant pages are open.");
   await page.route("**/rise.mp4", (route) => route.abort());
   await trackArrivalMount(page);
   const initialResponse = await page.goto("/#registration", {
@@ -329,30 +340,19 @@ test("the registration notice has no actions and portal routes remain accessible
     'a:is([href="/sign-in"], [href="/sign-up"], [href="/domains"], [href="/submission"])',
   );
   await expect(portalLinks).toHaveCount(0);
-  await page.goto("/sign-up");
-  await expect(page).toHaveURL(/\/sign-up$/);
-  await expect(page.locator("html")).not.toHaveAttribute(
-    "data-arrival-mounted",
-    "true",
-  );
-  await expect(
-    page.getByRole("heading", { name: "Create your account" }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Full name")).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-
-  await page.goto("/domains");
-  await expect(page).toHaveURL(/\/domains$/);
-  await expect(
-    page.getByRole("heading", { name: "Find your challenge." }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Submit your idea" }).click();
-  await expect(page).toHaveURL(/\/submission$/);
-  await expect(
-    page.getByRole("heading", { name: "Sign in to continue" }),
-  ).toBeVisible();
+  for (const path of [
+    "/sign-in",
+    "/sign-up",
+    "/domains",
+    "/dashboard",
+    "/team",
+    "/submission",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/#registration$/);
+    await expect(page.locator("#registration")).toContainText("Starting soon");
+    await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
+  }
 });
 
 test("the landing chapters cover an ultrawide viewport", async ({ page }) => {
@@ -402,9 +402,9 @@ test("the hero keeps its vertical framing while the wordmark and details settle"
 }) => {
   await configureDesktopHero(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/sign-in");
-  await page.getByRole("link", { name: "InnoFusion 4.0" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/#tracks");
+  await page.getByRole("link", { name: "InnoFusion 4.0 home" }).click();
+  await expect(page).toHaveURL(/\/#home$/);
   const hero = page.locator("#home");
   await expect(hero).toHaveAttribute("data-quality", "portrait");
 
@@ -487,7 +487,7 @@ test("the Hall book keeps its desktop size on short laptop viewports", async ({
       .toBeGreaterThan(before);
   }
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
-  await page.goto("/sign-in");
+  await page.goto("/unavailable-page");
   await expect(page.locator("html")).toHaveCSS("scrollbar-width", "auto");
 });
 
@@ -1126,6 +1126,10 @@ test("leader and teammate finish a direct upload and see the scanner verdict", a
   page,
   participantEmails,
 }) => {
+  test.skip(
+    !portalEntryPointsOpen,
+    "Participant pages are temporarily closed.",
+  );
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/domains");
   await page.getByRole("button", { name: /Campus Sustainability/ }).click();
@@ -1305,6 +1309,10 @@ test("leader and teammate finish a direct upload and see the scanner verdict", a
 test("paging domains clears the previously selected domain", async ({
   page,
 }) => {
+  test.skip(
+    !portalEntryPointsOpen,
+    "Participant pages are temporarily closed.",
+  );
   const first = {
     id: "503bd4d1-3d89-4656-a3f1-d63d90654ef1",
     name: "First domain",
@@ -1354,6 +1362,10 @@ test("paging domains clears the previously selected domain", async ({
 test("the search API matches published problems by number, title and description", async ({
   request,
 }) => {
+  test.skip(
+    !portalEntryPointsOpen,
+    "Participant pages are temporarily closed.",
+  );
   // These distinct phrases each occur in only one field of the published seed.
   for (const [field, q] of [
     ["number", "example-sus-01"],
@@ -1387,6 +1399,10 @@ test("the search API matches published problems by number, title and description
 test("problem cards disclose descriptions and reset paging when searching", async ({
   page,
 }) => {
+  test.skip(
+    !portalEntryPointsOpen,
+    "Participant pages are temporarily closed.",
+  );
   const domainId = "503bd4d1-3d89-4656-a3f1-d63d90654ef1";
   const first = {
     id: "a5a3b423-e38d-418d-9de6-71385c2879c7",

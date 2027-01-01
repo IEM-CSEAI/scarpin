@@ -47,7 +47,7 @@ test.skipIf(process.env.SCARPIN_SUBMISSIONS_TEST_DB !== "1")(
   "submission API commits one file and reliably hands off a stable scan job",
   async () => {
     const { db, close } = getDatabase();
-    const app = createApp();
+    const app = createApp(undefined, { portalOpen: true });
     const oldDeadline = process.env.SUBMISSION_DEADLINE_UTC;
     const origin = new URL(loadAuthEnv().BETTER_AUTH_URL).origin;
     const userIds: string[] = [];
