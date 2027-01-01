@@ -7,7 +7,7 @@ import { uploadInput } from "./schema";
 import { inspectUpload, signUpload } from "./storage";
 
 test("the submission API requires a session before accepting metadata", async () => {
-  const app = createApp();
+  const app = createApp(undefined, { portalOpen: true });
   for (const path of [
     "/api/submissions/upload-url",
     "/api/submissions/complete",

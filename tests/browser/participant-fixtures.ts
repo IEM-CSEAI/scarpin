@@ -16,6 +16,7 @@ import {
   users,
 } from "../../src/db/schema";
 import { loadRuntimeEnv } from "../../src/lib/env";
+import { portalEntryPointsOpen } from "../../src/lib/portal-access";
 import { getR2Client } from "../../src/lib/r2";
 
 async function removeParticipants(emails: string[]) {
@@ -108,7 +109,11 @@ async function removeParticipants(emails: string[]) {
 export const test = base.extend<{
   participantEmails: { leader: string; teammate: string };
 }>({
-  participantEmails: async ({ page }, use) => {
+  participantEmails: async ({ page }, use, testInfo) => {
+    testInfo.skip(
+      !portalEntryPointsOpen,
+      "Participant pages are temporarily closed.",
+    );
     const emails = {
       leader: `portal-${randomUUID()}@example.com`,
       teammate: `portal-${randomUUID()}@example.com`,

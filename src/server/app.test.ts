@@ -15,6 +15,34 @@ test("health reports both dependencies and disables response caching", async () 
   });
 });
 
+test("closed participant APIs reject direct reads and writes before accessing services", async () => {
+  const app = createApp(
+    { database: ready, redis: ready },
+    { portalOpen: false },
+  );
+  for (const path of [
+    "/api/auth/sign-in",
+    "/api/auth/sign-up",
+    "/api/auth/get-session",
+    "/api/domains",
+    "/api/domains/example",
+    "/api/problems?q=maintenance",
+    "/api/teams",
+    "/api/teams/example/members/accept",
+    "/api/submissions/upload-url",
+    "/api/submissions/complete",
+  ]) {
+    for (const method of ["GET", "POST"]) {
+      const response = await app.request(path, { method });
+      expect(response.status).toBe(404);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toMatchObject({
+        error: { code: "NOT_FOUND" },
+      });
+    }
+  }
+});
+
 test("health returns 503 without leaking driver diagnostics", async () => {
   const app = createApp({
     database: ready,

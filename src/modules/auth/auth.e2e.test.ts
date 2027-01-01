@@ -2,10 +2,11 @@ import { expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { verifyPassword } from "better-auth/crypto";
 import { Pool } from "pg";
+import { portalEntryPointsOpen } from "../../lib/portal-access";
 
 const origin = process.env.SCARPIN_AUTH_TEST_ORIGIN;
 
-test.skipIf(!origin)(
+test.skipIf(!origin || !portalEntryPointsOpen)(
   "auth and role guards through the Next.js HTTP server",
   async () => {
     const connectionString = process.env.DATABASE_URL;
