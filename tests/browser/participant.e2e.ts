@@ -295,6 +295,7 @@ test("the loader reaches 100% before unlocking even when the movie stalls", asyn
 test("the registration notice has no actions and direct participant routes are closed", async ({
   page,
 }) => {
+  test.skip(portalEntryPointsOpen, "Participant pages are open.");
   await page.route("**/rise.mp4", (route) => route.abort());
   await trackArrivalMount(page);
   const initialResponse = await page.goto("/#registration", {

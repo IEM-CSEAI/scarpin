@@ -23,14 +23,17 @@ test("closed participant APIs reject direct reads and writes before accessing se
   for (const path of [
     "/api/auth/sign-in",
     "/api/auth/sign-up",
+    "/api/auth/sign-out",
     "/api/auth/get-session",
     "/api/domains",
     "/api/domains/example",
     "/api/problems?q=maintenance",
     "/api/teams",
+    "/api/teams/me",
     "/api/teams/example/members/accept",
     "/api/submissions/upload-url",
     "/api/submissions/complete",
+    "/api/submissions/status",
   ]) {
     for (const method of ["GET", "POST"]) {
       const response = await app.request(path, { method });
