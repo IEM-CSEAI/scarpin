@@ -662,10 +662,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.event-experience) .hallContent {
+    --hall-padding-top: max(96px, 12svh);
+    --hall-padding-bottom: 3svh;
     height: 100%;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
-    padding-block: max(96px, 12svh) 3svh;
+    padding-block: var(--hall-padding-top) var(--hall-padding-bottom);
   }
   :where(.event-experience) .reading {
     max-height: 100%;
@@ -729,7 +731,9 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     :where(.event-experience) .hallContent {
-      padding-block: max(68px, 9svh) 1.8svh;
+      --hall-padding-top: max(68px, 9svh);
+      --hall-padding-bottom: 1.8svh;
+      padding-block: var(--hall-padding-top) var(--hall-padding-bottom);
     }
     :where(.event-experience) #hall {
       --step: max(2.4px, 0.38svh);
@@ -756,15 +760,24 @@
     aspect-ratio > 4 / 5
   ) {
   :where(.event-experience) .bookSpace {
-    max-width: calc((100svh - max(96px, 12svh) - 3svh) * 16 / 9);
+    /* Leave room for the opening's depth transform at the column edges. */
+    max-width: min(
+      calc(100% - 24px),
+      calc(
+        (100svh - var(--hall-padding-top) - var(--hall-padding-bottom)) *
+        16 / 9
+      )
+    );
     justify-self: center;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   :where(.event-experience) .hallContent {
+    --hall-padding-top: 60px;
+    --hall-padding-bottom: 6px;
     display: grid;
     grid-template-columns: 25% 75%;
-    padding: 60px 3% 6px;
+    padding: var(--hall-padding-top) 3% var(--hall-padding-bottom);
     gap: 0;
   }
   :where(.event-experience) .hall .heading img {
@@ -1212,13 +1225,15 @@
       top: calc(var(--header-clearance) + 75 * var(--step));
     }
     :where(.event-experience) .hallContent {
+      --hall-padding-top: max(72px, 9svh);
+      --hall-padding-bottom: 2svh;
       display: grid;
       grid-template-columns: 1fr;
       grid-template-rows: auto minmax(0, 1fr);
       align-content: start;
       align-items: start;
       gap: clamp(8px, 1.5svh, 16px);
-      padding: max(72px, 9svh) 7% 2svh;
+      padding: var(--hall-padding-top) 7% var(--hall-padding-bottom);
     }
     :where(.event-experience) .bookSpace {
       width: min(90%, 360px, 40svh);
@@ -1258,10 +1273,12 @@
   }
   @media (max-height: 500px) and (orientation: landscape) {
     :where(.event-experience) .hallContent {
+      --hall-padding-top: 70px;
+      --hall-padding-bottom: 2svh;
       grid-template-columns: 34% minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       align-items: center;
-      padding: 70px 5% 2svh;
+      padding: var(--hall-padding-top) 5% var(--hall-padding-bottom);
     }
     :where(.event-experience) .bookSpace {
       width: 100%;

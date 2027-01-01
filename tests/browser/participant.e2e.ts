@@ -491,6 +491,35 @@ test("the Hall book keeps its desktop size on short laptop viewports", async ({
   await expect(page.locator("html")).toHaveCSS("scrollbar-width", "auto");
 });
 
+test("the landscape book cap follows the Hall's effective padding", async ({
+  page,
+}) => {
+  await configureDesktopHero(page);
+  await page.setViewportSize({ width: 2800, height: 500 });
+  await page.goto("/#about");
+  await expect(page.locator("#hall .bookFrames img")).toBeVisible();
+  for (const height of [500, 460]) {
+    await page.setViewportSize({ width: 2800, height });
+    const geometry = await page.locator(".bookSpace").evaluate((element) => {
+      const content = element.closest(".hallContent");
+      if (!content) throw new Error("The Hall layout is missing");
+      const layout = getComputedStyle(content);
+      const artwork = getComputedStyle(element);
+      const availableHeight =
+        content.clientHeight -
+        Number.parseFloat(layout.paddingTop) -
+        Number.parseFloat(layout.paddingBottom);
+      return {
+        width: Number.parseFloat(artwork.width),
+        height: Number.parseFloat(artwork.height),
+        availableHeight,
+      };
+    });
+    expect(geometry.width).toBeCloseTo((geometry.availableHeight * 16) / 9, 0);
+    expect(geometry.height).toBeCloseTo(geometry.availableHeight, 0);
+  }
+});
+
 test("the phone Hall animates its story and reverses the book as you scroll back", async ({
   page,
 }) => {
