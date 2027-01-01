@@ -10,6 +10,12 @@
   font-display: swap;
   font-weight: 300 700;
 }
+html:has(.event-experience) {
+  scrollbar-width: none;
+}
+html:has(.event-experience)::-webkit-scrollbar {
+  display: none;
+}
 .event-experience {
   --serif: Cormorant, Georgia, serif;
   --gold: #d3ae70;

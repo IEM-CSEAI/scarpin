@@ -746,13 +746,18 @@
   :where(.event-experience) .hall .heading img {
     width: min(92%, 32svh);
   }
-  :where(.event-experience) .bookSpace {
-    width: min(100%, 30svh);
-  }
   :where(.event-experience) .hall article > p {
     font-size: 14px;
     line-height: 1.5;
     margin-bottom: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 741px) and (
+    aspect-ratio > 4 / 5
+  ) {
+  :where(.event-experience) .bookSpace {
+    max-width: calc((100svh - max(96px, 12svh) - 3svh) * 16 / 9);
+    justify-self: center;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

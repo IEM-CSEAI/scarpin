@@ -462,6 +462,35 @@ test("the hero keeps its vertical framing while the wordmark and details settle"
   expect(end.courier).toBe(1);
 });
 
+test("the Hall book keeps its desktop size on short laptop viewports", async ({
+  page,
+}) => {
+  await configureDesktopHero(page);
+  await page.goto("/#about");
+  const hall = page.locator("#hall");
+  await expect(hall.locator(".bookFrames img")).toBeVisible();
+  const widths: number[] = [];
+  for (const height of [701, 699, 600]) {
+    await page.setViewportSize({ width: 1366, height });
+    await expect(page.locator("html")).toHaveCSS("scrollbar-width", "none");
+    const width = await hall
+      .locator(".bookSpace")
+      .evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).width),
+      );
+    expect(width).toBeGreaterThan(500);
+    widths.push(width);
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press("ArrowDown");
+    await expect
+      .poll(() => page.evaluate(() => scrollY))
+      .toBeGreaterThan(before);
+  }
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+  await page.goto("/sign-in");
+  await expect(page.locator("html")).toHaveCSS("scrollbar-width", "auto");
+});
+
 test("the phone Hall animates its story and reverses the book as you scroll back", async ({
   page,
 }) => {
